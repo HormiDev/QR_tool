@@ -40,6 +40,8 @@
     dom.maxiStructured = app.Utils.byId("maxicode-structured-fields");
     dom.checksumOption = app.Utils.byId("checksum-option");
     dom.genericLabel = app.Utils.byId("barcode-text-label");
+    dom.genericInput = app.Utils.byId("barcode-text");
+    dom.genericExample = app.Utils.byId("barcode-format-example");
     dom.formatHelp = app.Utils.byId("format-help");
     dom.downloadButtons = Array.prototype.slice.call(document.querySelectorAll("[data-format]"));
   }
@@ -124,9 +126,28 @@
 
   // Muestra los campos estructurados solo en MaxiCode 2 y 3.
   function updateMaxiFields() {
-    var structured = Number(valueOf("maxicode-mode")) < 4;
+    var mode = Number(valueOf("maxicode-mode"));
+    var structured = mode < 4;
+    var postal = app.Utils.byId("maxicode-postal");
+    var postalExample = app.Utils.byId("maxicode-postal-example");
+    var message = app.Utils.byId("maxicode-text");
+    var messageExample = app.Utils.byId("maxicode-message-example");
     dom.maxiStructured.hidden = !structured;
-    app.Utils.byId("maxicode-postal-label").textContent = valueOf("maxicode-mode") === "2" ? "Código postal numérico" : "Código postal alfanumérico";
+    app.Utils.byId("maxicode-postal-label").textContent = mode === 2 ? "Código postal numérico" : "Código postal alfanumérico";
+    postal.placeholder = mode === 2 ? "Ej.: 28013" : "Ej.: A1B2C3";
+    postal.inputMode = mode === 2 ? "numeric" : "text";
+    postal.maxLength = mode === 2 ? 9 : 6;
+    postalExample.textContent = mode === 2 ? "Hasta 9 dígitos · Ej.: 28013" : "Hasta 6 letras, números o espacios · Ej.: A1B2C3";
+    message.placeholder = structured ? "Ej.: ENVÍO HORMIDEV" : "Ej.: MENSAJE MODO " + mode;
+    messageExample.textContent = structured ? "Mensaje secundario del envío · Ej.: ENVÍO HORMIDEV" : "Contenido libre especializado · Ej.: MENSAJE MODO " + mode;
+  }
+
+  // Presenta el patrón y un ejemplo válido para la simbología restringida.
+  function updateFormatExample(definition) {
+    var hasExample = Boolean(definition.inputHint);
+    dom.genericInput.placeholder = definition.inputExample ? "Ej.: " + definition.inputExample : "Introduce los datos del símbolo";
+    dom.genericExample.textContent = hasExample ? "FORMATO · " + definition.inputHint : "";
+    dom.genericExample.hidden = !hasExample;
   }
 
   // Limita las capas manuales cuando se selecciona Aztec compacto.
@@ -157,6 +178,7 @@
     });
     dom.genericLabel.textContent = definition.group === "linear" ? "Datos de " + definition.label : "Contenido de " + definition.label;
     dom.formatHelp.textContent = definition.label + " · " + (definition.group === "linear" ? "código de barras 1D" : "código bidimensional 2D");
+    updateFormatExample(definition);
     updateMaxiFields();
     updateAztecFields();
   }

@@ -4,16 +4,16 @@
 
   var definitions = {
     qrcode: { label: "QR Code", group: "matrix", reader: "QRCode", bcid: "qrcode" },
-    ean13: { label: "EAN-13", group: "linear", reader: "EAN13", bcid: "ean13" },
-    ean8: { label: "EAN-8", group: "linear", reader: "EAN8", bcid: "ean8" },
-    upca: { label: "UPC-A", group: "linear", reader: "UPCA", bcid: "upca" },
-    upce: { label: "UPC-E", group: "linear", reader: "UPCE", bcid: "upce" },
+    ean13: { label: "EAN-13", group: "linear", reader: "EAN13", bcid: "ean13", inputExample: "590123412345", inputHint: "12 dígitos, o 13 incluyendo el control · Ej.: 590123412345 / 5901234123457" },
+    ean8: { label: "EAN-8", group: "linear", reader: "EAN8", bcid: "ean8", inputExample: "5512345", inputHint: "7 dígitos, u 8 incluyendo el control · Ej.: 5512345 / 55123457" },
+    upca: { label: "UPC-A", group: "linear", reader: "UPCA", bcid: "upca", inputExample: "01234567890", inputHint: "11 dígitos, o 12 incluyendo el control · Ej.: 01234567890 / 012345678905" },
+    upce: { label: "UPC-E", group: "linear", reader: "UPCE", bcid: "upce", inputExample: "0123450", inputHint: "7 u 8 dígitos; debe empezar por 0 o 1 · Ej.: 0123450 / 01234505" },
     code128: { label: "Code 128", group: "linear", reader: "Code128", bcid: "code128" },
-    code39: { label: "Code 39", group: "linear", reader: "Code39Std", bcid: "code39" },
+    code39: { label: "Code 39", group: "linear", reader: "Code39Std", bcid: "code39", inputExample: "HORMI-39", inputHint: "Mayúsculas A–Z, números, espacio y . - $ / + % · Ej.: HORMI-39" },
     gs1128: { label: "GS1-128", group: "linear", reader: "Code128", bcid: "gs1-128", gs1: true },
-    itf14: { label: "ITF-14", group: "linear", reader: "ITF14", bcid: "itf14" },
-    codabar: { label: "Codabar", group: "linear", reader: "Codabar", bcid: "rationalizedCodabar" },
-    itf: { label: "Interleaved 2 of 5", group: "linear", reader: "ITF", bcid: "interleaved2of5" },
+    itf14: { label: "ITF-14", group: "linear", reader: "ITF14", bcid: "itf14", inputExample: "1001234500001", inputHint: "13 dígitos, o 14 incluyendo el control · Ej.: 1001234500001 / 10012345000017" },
+    codabar: { label: "Codabar", group: "linear", reader: "Codabar", bcid: "rationalizedCodabar", inputExample: "1234-56", inputHint: "Cuerpo con números y - $ : / . +; el inicio y fin se eligen debajo · Ej.: A 1234-56 B" },
+    itf: { label: "Interleaved 2 of 5", group: "linear", reader: "ITF", bcid: "interleaved2of5", inputExample: "123456", inputHint: "Solo números: cantidad par sin checksum o impar al añadirlo · Ej.: 123456" },
     datamatrix: { label: "Data Matrix", group: "matrix", reader: "DataMatrix", bcid: "datamatrix" },
     pdf417: { label: "PDF417", group: "matrix", reader: "PDF417", bcid: "pdf417" },
     aztec: { label: "Aztec Code", group: "matrix", reader: "Aztec", bcid: "azteccode" },
@@ -23,17 +23,17 @@
   };
 
   var applicationIdentifiers = {
-    "00": { label: "SSCC", length: 18, numeric: true },
-    "01": { label: "GTIN", length: 14, numeric: true },
-    "10": { label: "Lote", maximum: 20 },
-    "11": { label: "Fecha producción (AAMMDD)", length: 6, numeric: true },
-    "15": { label: "Consumo preferente (AAMMDD)", length: 6, numeric: true },
-    "17": { label: "Caducidad (AAMMDD)", length: 6, numeric: true },
-    "21": { label: "Número de serie", maximum: 20 },
-    "30": { label: "Cantidad variable", maximum: 8, numeric: true },
-    "37": { label: "Unidades", maximum: 8, numeric: true },
-    "410": { label: "GLN de destino", length: 13, numeric: true },
-    "414": { label: "GLN de ubicación", length: 13, numeric: true }
+    "00": { label: "SSCC", length: 18, numeric: true, example: "123456789012345675" },
+    "01": { label: "GTIN", length: 14, numeric: true, example: "09501101530003" },
+    "10": { label: "Lote", maximum: 20, example: "LOTE-ABC123" },
+    "11": { label: "Fecha producción (AAMMDD)", length: 6, numeric: true, example: "260830" },
+    "15": { label: "Consumo preferente (AAMMDD)", length: 6, numeric: true, example: "261231" },
+    "17": { label: "Caducidad (AAMMDD)", length: 6, numeric: true, example: "270101" },
+    "21": { label: "Número de serie", maximum: 20, example: "SERIE-000123" },
+    "30": { label: "Cantidad variable", maximum: 8, numeric: true, example: "25" },
+    "37": { label: "Unidades", maximum: 8, numeric: true, example: "12" },
+    "410": { label: "GLN de destino", length: 13, numeric: true, example: "8421234567890" },
+    "414": { label: "GLN de ubicación", length: 13, numeric: true, example: "8421234567890" }
   };
 
   // Devuelve una copia de la definición solicitada.

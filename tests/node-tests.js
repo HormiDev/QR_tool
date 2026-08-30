@@ -29,6 +29,17 @@ function testChecksums(formats) {
   assert.throws(function rejectBadChecksum() { formats.normalizeCheckedNumber("5901234123458", 12, "EAN-13"); });
 }
 
+// Comprueba que los formatos restringidos y los campos GS1 ofrecen ejemplos.
+function testInputExamples(formats) {
+  ["ean13", "ean8", "upca", "upce", "code39", "itf14", "codabar", "itf"].forEach(function requireFormatExample(format) {
+    assert.ok(formats.get(format).inputExample);
+    assert.ok(formats.get(format).inputHint);
+  });
+  ["11", "15", "17"].forEach(function requireDateExample(ai) {
+    assert.match(formats.applicationIdentifiers[ai].example, /^\d{6}$/);
+  });
+}
+
 // Comprueba payloads guiados QR y GS1.
 function testPayloads(formats) {
   var payloads = global.window.QRTool.Payloads;
@@ -76,6 +87,7 @@ function testMaxiModes(formats) {
 function run() {
   var formats = global.window.QRTool.BarcodeFormats;
   testChecksums(formats);
+  testInputExamples(formats);
   testPayloads(formats);
   testStandardGenerators();
   testMaxiModes(formats);

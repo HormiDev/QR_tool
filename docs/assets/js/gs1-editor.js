@@ -38,15 +38,26 @@
     dom.rows.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
+  // Ajusta el ejemplo, teclado y longitud al identificador GS1 elegido.
+  function updateRowExample(row) {
+    var select = row.querySelector(".gs1-ai");
+    var input = row.querySelector(".gs1-value");
+    var definition = app.BarcodeFormats.applicationIdentifiers[select.value];
+    input.placeholder = "Ej.: " + definition.example;
+    input.inputMode = definition.numeric ? "numeric" : "text";
+    input.maxLength = definition.length || definition.maximum;
+    input.title = definition.label + " · Ejemplo: " + definition.example;
+  }
+
   // Construye una fila accesible del editor GS1.
   function createRow(ai, value) {
     var row = document.createElement("div");
+    var select = createAiSelect(ai || "01");
     var input = document.createElement("input");
     var remove = document.createElement("button");
     row.className = "gs1-row";
     input.className = "gs1-value";
     input.value = value || "";
-    input.placeholder = "Valor";
     input.setAttribute("aria-label", "Valor del identificador GS1");
     remove.type = "button";
     remove.className = "history-action";
@@ -54,7 +65,9 @@
     remove.title = "Eliminar identificador";
     remove.setAttribute("aria-label", "Eliminar identificador GS1");
     remove.addEventListener("click", function removeCurrentRow() { removeRow(row); });
-    row.append(createAiSelect(ai || "01"), input, remove);
+    select.addEventListener("change", function refreshCurrentExample() { updateRowExample(row); });
+    row.append(select, input, remove);
+    updateRowExample(row);
     return row;
   }
 

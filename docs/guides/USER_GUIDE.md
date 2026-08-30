@@ -53,11 +53,15 @@ Selecciona la simbología antes de escribir. El formulario cambia para mostrar �
 - MaxiCode incluye los modos 2–6. Los modos 2 y 3 piden código postal, país ISO numérico, servicio y mensaje secundario.
 - QR normal conserva presets de texto, URL, Wi-Fi, email, teléfono y SMS.
 
+Los campos con reglas estrictas muestran el patrón y un ejemplo válido debajo. EAN, UPC e ITF-14 indican las variantes con o sin dígito de control; Code 39, Codabar e Interleaved 2 of 5 muestran el alfabeto o la paridad que admiten. Estos ejemplos son orientativos y no se añaden al código generado.
+
 La previsualización se actualiza en vivo. Los errores de longitud, caracteres, checksum o capacidad aparecen sin producir un símbolo incompleto.
 
 ## GS1 guiado
 
 Cada fila contiene un identificador de aplicación y su valor. Están disponibles los AIs habituales `00`, `01`, `10`, `11`, `15`, `17`, `21`, `30`, `37`, `410` y `414`. Las longitudes fijas, campos numéricos y separadores FNC1 se validan antes de generar.
+
+El ejemplo cambia al seleccionar cada AI. Las fechas GS1 usan `AAMMDD`: por ejemplo, el 30/08/2026 se introduce como `260830`. MaxiCode también adapta el ejemplo de código postal y mensaje al modo seleccionado.
 
 El lector muestra el contenido GS1 normalizado; los paréntesis son una ayuda de introducción y no forman parte de los datos codificados.
 

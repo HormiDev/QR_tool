@@ -190,6 +190,12 @@
   text-transform: uppercase;
 }
 
+.format-example {
+  border-left: 2px solid var(--cyan);
+  padding-left: 0.55rem;
+  color: #9aa8bd;
+}
+
 input:not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="file"]),
 select,
 textarea {
