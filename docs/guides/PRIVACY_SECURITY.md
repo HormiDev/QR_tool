@@ -9,6 +9,7 @@ La aplicación no contiene backend, analítica, anuncios ni telemetría. Los tex
 - Los archivos se cargan mediante URLs temporales `blob:` y se revocan tras decodificarse.
 - Las descargas se generan con Canvas y URLs temporales locales.
 - Los fotogramas de cámara se mantienen en memoria y se sobrescriben en cada análisis.
+- El minihistorial conserva como máximo ocho lecturas solo en memoria y desaparece al recargar.
 - Al cambiar de vista u ocultar la pestaña se detienen las pistas de cámara.
 - No hay almacenamiento persistente ni historial.
 

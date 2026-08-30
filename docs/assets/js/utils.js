@@ -94,6 +94,23 @@
     }, 1000);
   }
 
+  // Copia texto con la API moderna o un campo temporal compatible.
+  async function copyText(value) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    var fallback = document.createElement("textarea");
+    fallback.value = value;
+    fallback.setAttribute("readonly", "");
+    fallback.className = "clipboard-fallback";
+    document.body.appendChild(fallback);
+    fallback.select();
+    var copied = document.execCommand("copy");
+    fallback.remove();
+    if (!copied) throw new Error("No se pudo copiar el texto.");
+  }
+
   app.Utils = {
     byId: byId,
     clamp: clamp,
@@ -103,6 +120,7 @@
     isHttpUrl: isHttpUrl,
     loadImageFile: loadImageFile,
     timestamp: timestamp,
-    downloadBlob: downloadBlob
+    downloadBlob: downloadBlob,
+    copyText: copyText
   };
 }(window.QRTool));

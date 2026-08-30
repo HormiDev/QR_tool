@@ -81,6 +81,7 @@
       dom.openLink.removeAttribute("href");
       dom.openLink.hidden = true;
     }
+    app.ScanHistory.add(code.data, source, code.version);
     app.Utils.setStatus(dom.status, "Código QR detectado correctamente.", "success");
   }
 
@@ -136,13 +137,7 @@
   async function copyResult() {
     if (!dom.resultText.value) return;
     try {
-      if (navigator.clipboard && global.isSecureContext) {
-        await navigator.clipboard.writeText(dom.resultText.value);
-      } else {
-        dom.resultText.focus();
-        dom.resultText.select();
-        document.execCommand("copy");
-      }
+      await app.Utils.copyText(dom.resultText.value);
       dom.copyFeedback.textContent = "¡COPIADO!";
     } catch (error) {
       dom.copyFeedback.textContent = "No se pudo copiar";

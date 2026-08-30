@@ -5,6 +5,7 @@
   // Inicializa cada subsistema cuando el documento está disponible.
   function init() {
     app.Creator.init();
+    app.ScanHistory.init();
     app.Scanner.init();
     app.Navigation.init();
   }

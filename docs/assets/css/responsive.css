@@ -68,6 +68,14 @@
   .site-footer {
     flex-direction: column;
   }
+
+  .history-item {
+    grid-template-columns: 1fr;
+  }
+
+  .history-actions {
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 390px) {

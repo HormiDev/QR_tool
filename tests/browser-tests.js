@@ -147,6 +147,22 @@
     assert("Controles del visor visibles", !document.getElementById("image-tools").hidden);
   }
 
+  // Comprueba el límite, agrupación y limpieza del historial volátil.
+  function testScanHistory() {
+    app.ScanHistory.init();
+    app.ScanHistory.add("Código repetido", "imagen", 2);
+    app.ScanHistory.add("Código repetido", "imagen", 2);
+    app.ScanHistory.add("https://example.com", "cámara", 3);
+    assert("Historial agrupa lecturas consecutivas", app.ScanHistory.size() === 2);
+    assert("Historial muestra contador de repetición", document.getElementById("scan-history-list").textContent.indexOf("×2") > -1);
+    for (var index = 0; index < 10; index += 1) {
+      app.ScanHistory.add("Código " + index, "imagen", 1);
+    }
+    assert("Historial conserva como máximo 8 entradas", app.ScanHistory.size() === 8);
+    app.ScanHistory.clear();
+    assert("Historial se puede borrar", app.ScanHistory.size() === 0 && !document.getElementById("history-empty").hidden);
+  }
+
   // Publica los resultados en la página de pruebas.
   function report() {
     var list = document.getElementById("results");
@@ -173,6 +189,7 @@
       testCustomDesigns();
       testContrast();
       await testImageViewer();
+      testScanHistory();
     } catch (error) {
       assert("Ejecución del banco", false, error.message);
     }

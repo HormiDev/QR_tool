@@ -104,6 +104,16 @@
           <a id="open-result" class="button button-secondary" target="_blank" rel="noopener noreferrer" hidden>↗ ABRIR ENLACE</a>
         </div>
       </article>
+
+      <article class="panel history-panel" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div class="panel-title"><span>04</span><h2 id="history-title">HISTORIAL DE SESIÓN</h2></div>
+          <button id="history-clear" class="text-button" type="button" hidden>BORRAR TODO</button>
+        </div>
+        <p id="history-empty" class="history-empty">Aún no has escaneado ningún código.</p>
+        <ol id="scan-history-list" class="history-list" aria-live="polite"></ol>
+        <p class="field-help">Volátil: se elimina automáticamente al recargar o cerrar la página.</p>
+      </article>
     </section>
 
     <section id="create-view" class="view" aria-labelledby="create-title" hidden>
@@ -238,6 +248,7 @@
   <script src="assets/js/qr-renderer.js"></script>
   <script src="assets/js/creator.js"></script>
   <script src="assets/js/image-viewer.js"></script>
+  <script src="assets/js/scan-history.js"></script>
   <script src="assets/js/scanner.js"></script>
   <script src="assets/js/navigation.js"></script>
   <script src="assets/js/app.js"></script>

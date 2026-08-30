@@ -24,6 +24,10 @@ La ruta queda reflejada como `#scan` o `#create`, por lo que cada modo puede enl
 
 Se admiten los formatos que pueda decodificar el navegador, normalmente PNG, JPEG, WebP y GIF. El límite preventivo es 20 MB. Para mejorar una lectura difícil usa una imagen nítida, completa y con buen contraste.
 
+## Historial de sesión
+
+Cada lectura correcta se añade al minihistorial situado bajo el resultado. Conserva hasta ocho entradas con hora, origen, versión, copia y apertura segura de URLs. Las repeticiones consecutivas se agrupan con un contador. **Borrar todo** lo vacía manualmente; recargar o cerrar la página lo elimina automáticamente porque nunca se guarda en almacenamiento persistente.
+
 ## Escanear con cámara
 
 1. Despliega **Activar opción de cámara**; abrirla todavía no solicita permisos.

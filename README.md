@@ -9,6 +9,7 @@ Una herramienta web retro gaming para **crear y escanear códigos QR directament
 ## Funciones
 
 - Escaneo desde imagen con zoom/desplazamiento, arrastrar y soltar o cámara opcional.
+- Minihistorial volátil con las últimas ocho lecturas de la sesión.
 - Creación guiada de texto, URL, Wi-Fi, email, teléfono y SMS.
 - Colores, fondo transparente, margen, corrección de errores y estilos de módulos.
 - Patrones de referencia personalizables y logo central protegido.

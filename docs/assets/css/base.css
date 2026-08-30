@@ -77,6 +77,12 @@ video {
   display: none !important;
 }
 
+.clipboard-fallback {
+  position: fixed;
+  left: -9999px;
+  opacity: 0;
+}
+
 :focus-visible {
   outline: 3px solid var(--lime);
   outline-offset: 3px;
