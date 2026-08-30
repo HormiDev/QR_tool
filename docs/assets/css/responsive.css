@@ -73,6 +73,15 @@
     grid-template-columns: 1fr;
   }
 
+  .history-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .history-toolbar {
+    justify-content: flex-start;
+  }
+
   .gs1-row {
     grid-template-columns: 1fr auto;
   }

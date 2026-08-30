@@ -27,7 +27,7 @@ Se admiten los formatos de imagen que decodifique el navegador, normalmente PNG,
 
 ## Historial volátil
 
-Las últimas ocho lecturas se mantienen en memoria con hora, origen, formato y clasificación GS1. Las repeticiones consecutivas se agrupan. **Borrar todo** lo vacía; recargar o cerrar la página lo elimina porque no se usa almacenamiento persistente.
+Las últimas ocho lecturas se mantienen en memoria con hora, origen, formato y clasificación GS1. Cada entrada tiene su botón **Copiar** y **Copiar todos** lleva los contenidos al portapapeles en el orden visible, separados por saltos de línea. Las repeticiones consecutivas se agrupan. **Borrar todo** lo vacía; recargar o cerrar la página lo elimina porque no se usa almacenamiento persistente.
 
 ## Escanear con cámara
 

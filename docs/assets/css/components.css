@@ -473,6 +473,13 @@ input[type="file"]::file-selector-button {
   gap: 1rem;
 }
 
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
 .history-empty {
   margin: 0;
   padding: 1rem;
@@ -539,6 +546,11 @@ input[type="file"]::file-selector-button {
 
 .history-action:hover {
   border-color: var(--cyan);
+}
+
+.history-copy-action {
+  min-width: 6.5rem;
+  padding-inline: 0.65rem;
 }
 
 .maxicode-note {

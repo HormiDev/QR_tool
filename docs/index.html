@@ -100,7 +100,13 @@
       </article>
 
       <article class="panel history-panel" aria-labelledby="history-title">
-        <div class="history-heading"><div class="panel-title"><span>04</span><h2 id="history-title">HISTORIAL DE SESIÓN</h2></div><button id="history-clear" class="text-button" type="button" hidden>BORRAR TODO</button></div>
+        <div class="history-heading">
+          <div class="panel-title"><span>04</span><h2 id="history-title">HISTORIAL DE SESIÓN</h2></div>
+          <div class="history-toolbar">
+            <button id="history-copy-all" class="text-button" type="button" hidden>▣ COPIAR TODOS</button>
+            <button id="history-clear" class="text-button" type="button" hidden>BORRAR TODO</button>
+          </div>
+        </div>
         <p id="history-empty" class="history-empty">Aún no has escaneado ningún código.</p>
         <ol id="scan-history-list" class="history-list" aria-live="polite"></ol>
         <p class="field-help">Volátil: se elimina automáticamente al recargar o cerrar la página.</p>

@@ -10,6 +10,7 @@
   function cacheElements() {
     dom.list = app.Utils.byId("scan-history-list");
     dom.empty = app.Utils.byId("history-empty");
+    dom.copyAll = app.Utils.byId("history-copy-all");
     dom.clear = app.Utils.byId("history-clear");
   }
 
@@ -37,13 +38,32 @@
   async function copyEntry(entry, button) {
     try {
       await app.Utils.copyText(entry.data);
-      button.textContent = "✓";
+      button.textContent = "✓ COPIADO";
       // Recupera el icono después de que el usuario vea la confirmación.
       window.setTimeout(function restoreCopyIcon() {
-        button.textContent = "▣";
+        button.textContent = "▣ COPIAR";
       }, 1200);
     } catch (error) {
-      button.textContent = "!";
+      button.textContent = "! ERROR";
+    }
+  }
+
+  // Une los contenidos en el mismo orden visible del historial.
+  function allText() {
+    return entries.map(function selectEntryData(entry) { return entry.data; }).join("\n");
+  }
+
+  // Copia todos los códigos y confirma la operación en el botón global.
+  async function copyAll() {
+    if (!entries.length) return;
+    try {
+      await app.Utils.copyText(allText());
+      dom.copyAll.textContent = "✓ COPIADOS";
+      window.setTimeout(function restoreCopyAllLabel() {
+        dom.copyAll.textContent = "▣ COPIAR TODOS";
+      }, 1200);
+    } catch (error) {
+      dom.copyAll.textContent = "! ERROR AL COPIAR";
     }
   }
 
@@ -63,7 +83,8 @@
   // Construye las acciones de copia y apertura segura.
   function createActions(entry) {
     var actions = document.createElement("div");
-    var copy = createAction("Copiar código", "▣");
+    var copy = createAction("Copiar este código", "▣ COPIAR");
+    copy.classList.add("history-copy-action");
     actions.className = "history-actions";
     // Conserva la entrada correcta dentro del callback de copia.
     copy.addEventListener("click", function copyHistoryEntry() {
@@ -100,6 +121,7 @@
       dom.list.appendChild(createItem(entry));
     });
     dom.empty.hidden = entries.length > 0;
+    dom.copyAll.hidden = entries.length === 0;
     dom.clear.hidden = entries.length === 0;
   }
 
@@ -139,6 +161,7 @@
   // Registra el botón de limpieza y pinta el estado inicial.
   function init() {
     cacheElements();
+    dom.copyAll.addEventListener("click", copyAll);
     dom.clear.addEventListener("click", clear);
     render();
   }
@@ -146,6 +169,8 @@
   app.ScanHistory = {
     init: init,
     add: add,
+    copyAll: copyAll,
+    allText: allText,
     clear: clear,
     size: size
   };

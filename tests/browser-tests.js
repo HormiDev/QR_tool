@@ -208,15 +208,34 @@
     assert("Zoom interactivo hasta 200%", document.getElementById("image-zoom-output").textContent === "200%");
   }
 
-  // Comprueba agrupación, formato y limpieza del historial volátil.
-  function testScanHistory() {
+  // Comprueba agrupación, copia y limpieza del historial volátil.
+  async function testScanHistory() {
     var entry = { text: "Código repetido", formatLabel: "QR Code", isGs1: false };
+    var originalCopyText = app.Utils.copyText;
+    var copiedText = "";
     app.ScanHistory.init();
     app.ScanHistory.add(entry, "imagen");
     app.ScanHistory.add(entry, "imagen");
     app.ScanHistory.add({ text: "https://example.com", formatLabel: "Data Matrix", isGs1: false }, "cámara");
     assert("Historial agrupa lecturas consecutivas", app.ScanHistory.size() === 2);
     assert("Historial muestra formato y repetición", document.getElementById("scan-history-list").textContent.indexOf("Data Matrix") > -1 && document.getElementById("scan-history-list").textContent.indexOf("×2") > -1);
+    app.Utils.copyText = function captureCopiedText(value) {
+      copiedText = value;
+      return Promise.resolve();
+    };
+    try {
+      var copyButtons = document.querySelectorAll(".history-copy-action");
+      assert("Historial ofrece copia individual", copyButtons.length === 2 && copyButtons[0].textContent.indexOf("COPIAR") > -1);
+      document.getElementById("history-copy-all").click();
+      await Promise.resolve();
+      assert("Historial copia todos en orden visible", copiedText === "https://example.com\nCódigo repetido");
+      copiedText = "";
+      copyButtons[0].click();
+      await Promise.resolve();
+      assert("Historial copia una entrada concreta", copiedText === "https://example.com");
+    } finally {
+      app.Utils.copyText = originalCopyText;
+    }
     app.ScanHistory.clear();
     assert("Historial se puede borrar", app.ScanHistory.size() === 0);
   }
@@ -257,7 +276,7 @@
       await testMultipleDetection();
       await testTransforms();
       await testImageViewer();
-      testScanHistory();
+      await testScanHistory();
       testExports();
       assert("Contraste bajo detectado", app.Renderer.contrastRatio("#777777", "#888888") < 1.5);
     } catch (error) {
