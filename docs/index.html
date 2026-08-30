@@ -109,7 +109,12 @@
         </div>
         <p id="history-empty" class="history-empty">Aún no has escaneado ningún código.</p>
         <ol id="scan-history-list" class="history-list" aria-live="polite"></ol>
-        <p class="field-help">Volátil: se elimina automáticamente al recargar o cerrar la página.</p>
+        <nav id="history-pagination" class="history-pagination" aria-label="Páginas del historial" hidden>
+          <button id="history-previous" class="button button-secondary compact-button" type="button">← ANTERIOR</button>
+          <span id="history-page-info" aria-live="polite">PÁGINA 1 / 1</span>
+          <button id="history-next" class="button button-secondary compact-button" type="button">SIGUIENTE →</button>
+        </nav>
+        <p class="field-help">Hasta 1000 lecturas, 20 por página. El historial volátil se elimina al recargar o cerrar.</p>
       </article>
     </section>
 

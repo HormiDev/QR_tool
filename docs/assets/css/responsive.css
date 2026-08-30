@@ -82,6 +82,16 @@
     justify-content: flex-start;
   }
 
+  .history-pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .history-pagination span {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
   .gs1-row {
     grid-template-columns: 1fr auto;
   }

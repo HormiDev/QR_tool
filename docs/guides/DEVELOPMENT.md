@@ -58,7 +58,7 @@ google-chrome --headless=new --no-sandbox --disable-gpu \
   --dump-dom "file://$PWD/tests/index.html"
 ```
 
-El título final debe comenzar por `PASS` y el resumen indicar `48/48`.
+El título final debe comenzar por `PASS` y el resumen indicar `51/51`.
 
 ## Revisión manual
 

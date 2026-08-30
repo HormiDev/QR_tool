@@ -25,7 +25,7 @@ docs/index.html
 - `image-viewer.js`: zoom y desplazamiento del encuadre cargado.
 - `scanner.js`: archivos, filtros, cámara y planificación asíncrona.
 - `scanner-results.js`: tarjetas de resultado y acciones seguras.
-- `scan-history.js`: ocho lecturas en memoria y agrupación de repeticiones.
+- `scan-history.js`: hasta 1000 lecturas en memoria, paginación, copia global y agrupación de repeticiones.
 - `navigation.js` y `app.js`: rutas por hash, liberación de cámara y arranque.
 
 ## Flujo de generación
@@ -67,4 +67,4 @@ La conversión Base64 se realiza una vez al primer escaneo; después se libera l
 
 ## Estado y privacidad
 
-Solo se mantienen en memoria el stream, logo, imagen del visor, módulo WASM y ocho lecturas. No hay localStorage, IndexedDB, cookies, service worker, backend ni analítica. La única petición externa prevista es el avatar dinámico de GitHub; sin conexión solo falta esa imagen decorativa.
+Solo se mantienen en memoria el stream, logo, imagen del visor, módulo WASM y hasta 1000 lecturas. No hay localStorage, IndexedDB, cookies, service worker, backend ni analítica. La única petición externa prevista es el avatar dinámico de GitHub; sin conexión solo falta esa imagen decorativa.

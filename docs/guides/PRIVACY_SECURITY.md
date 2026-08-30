@@ -10,7 +10,7 @@ No hay backend, analítica, anuncios ni telemetría. Textos, identificadores GS1
 - El WASM y los generadores se cargan desde el propio repositorio.
 - Las descargas se crean mediante Canvas y URLs temporales locales.
 - Los fotogramas se sobrescriben y nunca se guardan.
-- El historial mantiene ocho entradas únicamente en memoria.
+- El historial mantiene hasta 1000 entradas únicamente en memoria y las presenta en páginas de 20.
 - Cambiar de vista, ocultar la pestaña o cerrar la cámara detiene las pistas.
 - No se usa almacenamiento persistente ni se transmiten payloads.
 

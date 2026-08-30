@@ -553,6 +553,25 @@ input[type="file"]::file-selector-button {
   padding-inline: 0.65rem;
 }
 
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.history-pagination[hidden] {
+  display: none;
+}
+
+.history-pagination span {
+  color: var(--cyan);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-align: center;
+}
+
 .maxicode-note {
   margin: 0.75rem 0 0;
   color: var(--warning);

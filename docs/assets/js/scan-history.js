@@ -4,7 +4,9 @@
 
   var dom = {};
   var entries = [];
-  var maximumEntries = 8;
+  var currentPage = 1;
+  var maximumEntries = 1000;
+  var pageSize = 20;
 
   // Guarda las referencias DOM utilizadas por el historial.
   function cacheElements() {
@@ -12,6 +14,10 @@
     dom.empty = app.Utils.byId("history-empty");
     dom.copyAll = app.Utils.byId("history-copy-all");
     dom.clear = app.Utils.byId("history-clear");
+    dom.pagination = app.Utils.byId("history-pagination");
+    dom.previous = app.Utils.byId("history-previous");
+    dom.pageInfo = app.Utils.byId("history-page-info");
+    dom.next = app.Utils.byId("history-next");
   }
 
   // Formatea la hora local de una lectura reciente.
@@ -48,7 +54,7 @@
     }
   }
 
-  // Une los contenidos en el mismo orden visible del historial.
+  // Une todo el historial, incluidas las entradas de páginas no visibles.
   function allText() {
     return entries.map(function selectEntryData(entry) { return entry.data; }).join("\n");
   }
@@ -113,16 +119,44 @@
     return item;
   }
 
+  // Calcula cuántas páginas necesita el historial actual.
+  function totalPages() {
+    return Math.max(1, Math.ceil(entries.length / pageSize));
+  }
+
+  // Devuelve únicamente las entradas pertenecientes a la página actual.
+  function pageEntries() {
+    var start = (currentPage - 1) * pageSize;
+    return entries.slice(start, start + pageSize);
+  }
+
+  // Actualiza el estado y la información de los controles de paginación.
+  function renderPagination() {
+    var pages = totalPages();
+    currentPage = Math.min(currentPage, pages);
+    dom.pagination.hidden = entries.length <= pageSize;
+    dom.previous.disabled = currentPage === 1;
+    dom.next.disabled = currentPage === pages;
+    dom.pageInfo.textContent = "PÁGINA " + currentPage + " / " + pages + " · " + entries.length + " / " + maximumEntries;
+  }
+
   // Redibuja la lista a partir del estado en memoria.
   function render() {
     dom.list.replaceChildren();
-    // Añade las entradas en orden de más reciente a más antigua.
-    entries.forEach(function appendHistoryEntry(entry) {
+    // Añade la página seleccionada en orden de más reciente a más antigua.
+    pageEntries().forEach(function appendHistoryEntry(entry) {
       dom.list.appendChild(createItem(entry));
     });
     dom.empty.hidden = entries.length > 0;
     dom.copyAll.hidden = entries.length === 0;
     dom.clear.hidden = entries.length === 0;
+    renderPagination();
+  }
+
+  // Avanza o retrocede una página sin salir de los límites disponibles.
+  function changePage(offset) {
+    currentPage = Math.max(1, Math.min(totalPages(), currentPage + offset));
+    render();
   }
 
   // Añade una lectura o agrupa repeticiones consecutivas idénticas.
@@ -144,16 +178,18 @@
       });
       entries = entries.slice(0, maximumEntries);
     }
+    currentPage = 1;
     render();
   }
 
   // Vacía inmediatamente todas las lecturas de la sesión.
   function clear() {
     entries = [];
+    currentPage = 1;
     render();
   }
 
-  // Devuelve el número de entradas visibles para las pruebas.
+  // Devuelve el número total de entradas almacenadas para las pruebas.
   function size() {
     return entries.length;
   }
@@ -163,6 +199,8 @@
     cacheElements();
     dom.copyAll.addEventListener("click", copyAll);
     dom.clear.addEventListener("click", clear);
+    dom.previous.addEventListener("click", function showPreviousPage() { changePage(-1); });
+    dom.next.addEventListener("click", function showNextPage() { changePage(1); });
     render();
   }
 

@@ -20,7 +20,7 @@ DotCode no se anuncia ni aparece en los selectores porque no existe un lector we
 
 - Lectura múltiple desde imagen, con filtro de formato, zoom, desplazamiento y contornos localizados.
 - Cámara opcional con selección de dispositivo, análisis controlado y deduplicación temporal.
-- Historial volátil de ocho lecturas con formato, hora, copia y apertura explícita de enlaces.
+- Historial volátil paginado de hasta 1000 lecturas con formato, hora, copia individual o global y apertura explícita de enlaces.
 - Editores avanzados por simbología, checksums comerciales y editor guiado GS1.
 - MaxiCode 2–6, Data Matrix cuadrado/rectangular, PDF417 configurable y Aztec automático/compacto/completo.
 - Editor QR artístico con presets, colores, módulos, patrones de referencia y logo protegido.

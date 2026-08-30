@@ -226,13 +226,24 @@
     try {
       var copyButtons = document.querySelectorAll(".history-copy-action");
       assert("Historial ofrece copia individual", copyButtons.length === 2 && copyButtons[0].textContent.indexOf("COPIAR") > -1);
-      document.getElementById("history-copy-all").click();
-      await Promise.resolve();
-      assert("Historial copia todos en orden visible", copiedText === "https://example.com\nCódigo repetido");
       copiedText = "";
       copyButtons[0].click();
       await Promise.resolve();
       assert("Historial copia una entrada concreta", copiedText === "https://example.com");
+      for (var index = 0; index < 23; index += 1) {
+        app.ScanHistory.add({ text: "Código paginado " + index, formatLabel: "Code 128", isGs1: false }, "imagen");
+      }
+      assert("Historial pagina de veinte en veinte", document.getElementById("scan-history-list").children.length === 20 && !document.getElementById("history-pagination").hidden);
+      copiedText = "";
+      document.getElementById("history-copy-all").click();
+      await Promise.resolve();
+      assert("Copiar todos incluye páginas no visibles", copiedText.split("\n").length === 25 && copiedText.indexOf("Código repetido") > -1);
+      document.getElementById("history-next").click();
+      assert("Historial permite recorrer sus páginas", document.getElementById("scan-history-list").children.length === 5 && document.getElementById("scan-history-list").textContent.indexOf("Código repetido") > -1);
+      for (var limitIndex = 23; limitIndex < 1024; limitIndex += 1) {
+        app.ScanHistory.add({ text: "Código límite " + limitIndex, formatLabel: "QR Code", isGs1: false }, "imagen");
+      }
+      assert("Historial limita el total a mil entradas", app.ScanHistory.size() === 1000 && app.ScanHistory.allText().split("\n").length === 1000);
     } finally {
       app.Utils.copyText = originalCopyText;
     }
