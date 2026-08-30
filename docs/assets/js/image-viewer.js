@@ -46,7 +46,7 @@
     else offsetY = app.Utils.clamp(offsetY, dom.canvas.height - size.height, 0);
   }
 
-  // Dibuja el encuadre actual sobre un fondo blanco apto para jsQR.
+  // Dibuja el encuadre actual sobre un fondo blanco apto para el lector.
   function render() {
     if (!image) return;
     var context = dom.canvas.getContext("2d", { willReadFrequently: true });

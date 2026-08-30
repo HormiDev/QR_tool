@@ -4,11 +4,11 @@
 
 ## Apertura directa
 
-Abre `docs/index.html` con doble clic. No requiere instalación ni conexión. Creación, exportación y lectura de imágenes funcionan localmente; el acceso a cámara desde `file://` depende de la política del navegador.
+Abre `docs/index.html` con doble clic. No requiere instalación ni conexión. Los dos generadores JavaScript y el lector WASM se cargan localmente; creación, exportación y lectura de imágenes funcionan sin servidor. El acceso a cámara desde `file://` depende de la política del navegador.
 
 ## Docker y Makefile
 
-El Dockerfile copia únicamente `docs/` sobre una imagen oficial Alpine de Nginx. La configuración añade cabeceras de privacidad, restringe orígenes mediante CSP y autoriza la cámara solo al propio origen.
+El Dockerfile copia únicamente `docs/` sobre una imagen oficial Alpine de Nginx. La configuración añade cabeceras de privacidad, restringe orígenes mediante CSP, sirve `.wasm` con su MIME correcto y autoriza la cámara solo al propio origen.
 
 ```bash
 make                 # construir y arrancar en localhost:8080

@@ -6,6 +6,7 @@
   function init() {
     app.Creator.init();
     app.ScanHistory.init();
+    app.ScannerResults.init();
     app.Scanner.init();
     app.Navigation.init();
   }

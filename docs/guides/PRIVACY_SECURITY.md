@@ -4,42 +4,52 @@
 
 ## Privacidad por diseño
 
-La aplicación no contiene backend, analítica, anuncios ni telemetría. Los textos, contraseñas Wi-Fi, imágenes, logos y fotogramas de cámara se procesan exclusivamente en el navegador. La única petición externa prevista carga el avatar público de `github.com/HormiDev.png`.
+No hay backend, analítica, anuncios ni telemetría. Textos, identificadores GS1, contraseñas Wi-Fi, imágenes, logos y fotogramas se procesan exclusivamente en el navegador. La única petición externa prevista carga el avatar público de `github.com/HormiDev.png`; sin conexión la aplicación conserva todas sus funciones.
 
-- Los archivos se cargan mediante URLs temporales `blob:` y se revocan tras decodificarse.
-- Las descargas se generan con Canvas y URLs temporales locales.
-- Los fotogramas de cámara se mantienen en memoria y se sobrescriben en cada análisis.
-- El minihistorial conserva como máximo ocho lecturas solo en memoria y desaparece al recargar.
-- Al cambiar de vista u ocultar la pestaña se detienen las pistas de cámara.
-- No hay almacenamiento persistente ni historial.
+- Los archivos usan URLs `blob:` temporales que se revocan tras decodificarse.
+- El WASM y los generadores se cargan desde el propio repositorio.
+- Las descargas se crean mediante Canvas y URLs temporales locales.
+- Los fotogramas se sobrescriben y nunca se guardan.
+- El historial mantiene ocho entradas únicamente en memoria.
+- Cambiar de vista, ocultar la pestaña o cerrar la cámara detiene las pistas.
+- No se usa almacenamiento persistente ni se transmiten payloads.
 
-## Enlaces leídos
+## Contenido leído
 
-El contenido de un QR nunca se abre automáticamente. La acción **Abrir enlace** solo aparece si el texto es una URL válida con protocolo `http:` o `https:` y usa `noopener noreferrer`. Esto no garantiza que el destino sea confiable: revisa siempre la dirección antes de abrirla.
+Un código puede contener enlaces maliciosos, comandos de configuración o texto engañoso. La aplicación nunca abre resultados automáticamente. **Abrir** solo aparece para URLs válidas `http:`/`https:` y usa `noopener noreferrer`; revisa el destino antes de continuar.
+
+Los resultados se insertan mediante propiedades de texto y formulario, no como HTML. Esto evita que un payload se ejecute dentro de la aplicación.
 
 ## Cámara
 
-`getUserMedia` requiere permiso explícito y un contexto considerado seguro. HTTPS y `http://localhost` son los métodos recomendados. Algunos navegadores pueden permitir o bloquear `file://` según plataforma y configuración; la carga de imagen permanece disponible como alternativa.
+`getUserMedia` requiere permiso explícito y un contexto considerado seguro. HTTPS y `http://localhost` son las opciones recomendadas. La política de `file://` depende del navegador; la carga de imágenes permanece como alternativa.
 
 ## Protección del servidor
 
-La configuración Nginx incluye:
+Nginx envía:
 
-- `Content-Security-Policy` sin conexiones de datos y con imágenes externas limitadas a GitHub.
-- `Permissions-Policy` limitada a cámara del mismo origen.
-- `X-Content-Type-Options: nosniff`.
-- `Referrer-Policy: no-referrer`.
+- `Content-Security-Policy` sin conexiones de datos, con imágenes externas limitadas al avatar y permiso `wasm-unsafe-eval` acotado a la compilación WebAssembly; `eval()` de JavaScript sigue bloqueado.
+- `Permissions-Policy` con cámara solo para el propio origen.
+- `X-Content-Type-Options: nosniff` y `Referrer-Policy: no-referrer`.
 - Bloqueo de objetos, frames, micrófono y geolocalización.
+- MIME explícito `application/wasm` para el artefacto WebAssembly.
 
-## Compatibilidad esperada
+## Compatibilidad
 
-Se priorizan versiones modernas de Firefox, Chromium, Edge y Safari. Las capacidades pueden variar:
+Se priorizan Firefox, Chromium, Edge y Safari modernos con WebAssembly y Canvas:
 
-- WebP se habilita tras una prueba real de codificación del navegador.
-- El portapapeles usa la API moderna en contexto seguro y un fallback al abrir archivos.
-- La selección de cámaras depende de que el navegador revele dispositivos después del permiso.
-- GIF se analiza como una imagen estática según el fotograma que decodifique el navegador.
+- WebP se habilita después de una prueba real de codificación.
+- El portapapeles usa API moderna en contexto seguro y un fallback bajo `file://`.
+- La lista de cámaras suele revelar nombres después de conceder permiso.
+- GIF se analiza según el fotograma estático que decodifique el navegador.
+- La creación y lectura desde archivo funcionan offline; la cámara requiere las políticas del navegador.
 
-## Límites
+## Límites de simbología
 
-Un QR muy decorado, con poco contraste o impreso a tamaño reducido puede fallar aunque sea técnicamente válido. El aviso de contraste y los límites del logo reducen el riesgo, pero no sustituyen una prueba con el dispositivo final.
+- MaxiCode se lee únicamente de forma fiable si es monocromo, frontal, no está rotado ni deformado y conserva borde blanco.
+- Los códigos 1D requieren suficiente resolución horizontal; no recortes las zonas silenciosas.
+- QR con logo, colores claros, módulos circulares o impresión pequeña puede perder legibilidad.
+- GS1 exige AIs y longitudes correctas; el editor guiado cubre los identificadores más comunes, no todo el catálogo GS1.
+- DotCode no está soportado ni se muestra porque no hay un lector web offline mantenido compatible con el proyecto.
+
+El aviso de contraste y las validaciones reducen errores, pero cualquier código destinado a producción debe probarse con el dispositivo, material y tamaño finales.

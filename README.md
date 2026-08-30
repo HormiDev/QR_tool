@@ -2,58 +2,79 @@
 
 [![Probar HormiDev QR Tool online](https://img.shields.io/badge/%E2%96%B6_PROBAR_ONLINE-8B5CF6?style=for-the-badge&logo=github&logoColor=white)](https://hormidev.github.io/QR_tool/)
 
-Una herramienta web retro gaming para **crear y escanear códigos QR directamente en el navegador**. No necesita backend, no envía archivos y sigue funcionando sin conexión porque sus dependencias funcionales están incluidas en el repositorio. El avatar se obtiene dinámicamente desde el perfil público de GitHub.
+Aplicación web retro gaming para **crear y escanear 17 formatos de códigos 1D y 2D** dentro del navegador. No necesita backend, no sube contenido y funciona offline porque sus motores están versionados en el repositorio.
 
-> El frontend publicable está íntegramente en [`docs/`](docs/), listo para GitHub Pages.
+> El frontend publicable está íntegramente en [`docs/`](docs/) y puede abrirse directamente o desplegarse con GitHub Pages, Docker o cualquier servidor estático.
+
+## Formatos incluidos
+
+| Códigos de barras 1D | Códigos bidimensionales 2D |
+|---|---|
+| EAN-13, EAN-8, UPC-A y UPC-E | QR Code y Data Matrix |
+| Code 128, Code 39 y GS1-128 | PDF417 y Aztec Code |
+| ITF-14, Codabar e Interleaved 2 of 5 | GS1 DataMatrix, GS1 QR Code y MaxiCode |
+
+DotCode no se anuncia ni aparece en los selectores porque no existe un lector web offline mantenido que cumpla las restricciones del proyecto.
 
 ## Funciones
 
-- Escaneo desde imagen con zoom/desplazamiento, arrastrar y soltar o cámara opcional.
-- Minihistorial volátil con las últimas ocho lecturas de la sesión.
-- Creación guiada de texto, URL, Wi-Fi, email, teléfono y SMS.
-- Colores, fondo transparente, margen, corrección de errores y estilos de módulos.
-- Patrones de referencia personalizables y logo central protegido.
-- Descarga en PNG, JPG y WebP hasta 2048 × 2048.
-- Responsive, accesible, sin telemetría y completamente local.
+- Lectura múltiple desde imagen, con filtro de formato, zoom, desplazamiento y contornos localizados.
+- Cámara opcional con selección de dispositivo, análisis controlado y deduplicación temporal.
+- Historial volátil de ocho lecturas con formato, hora, copia y apertura explícita de enlaces.
+- Editores avanzados por simbología, checksums comerciales y editor guiado GS1.
+- MaxiCode 2–6, Data Matrix cuadrado/rectangular, PDF417 configurable y Aztec automático/compacto/completo.
+- Editor QR artístico con presets, colores, módulos, patrones de referencia y logo protegido.
+- Exportación local a PNG, JPG y WebP en 512, 1024 o 2048 píxeles.
+- Interfaz responsive, accesible, sin telemetría ni almacenamiento persistente.
 
 ## Inicio rápido
 
-La opción más sencilla no requiere instalación:
+Sin instalar nada:
 
 1. Clona o descarga el repositorio.
 2. Abre [`docs/index.html`](docs/index.html) con un navegador moderno.
-3. Usa **SCAN QR** o **CREATE QR**.
+3. Elige **SCAN CODE** o **CREATE CODE**.
 
-La creación, exportación y lectura de archivos funcionan así sin conexión. Algunos navegadores limitan la cámara en páginas `file://`; en ese caso usa el servidor Docker:
+La lectura desde archivo, generación y exportación funcionan mediante `file://`. Para disponer de cámara de forma consistente usa HTTPS o el servidor local:
 
 ```bash
 make
 ```
 
-Abre <http://localhost:8080>. Para otro puerto:
+Abre <http://localhost:8080>. Para cambiar el puerto:
 
 ```bash
 make up PORT=9090
 ```
 
-Consulta todos los comandos con `make help` y ejecuta las comprobaciones con `make validate`.
+Consulta los comandos con `make help` y ejecuta la validación portable con `make validate`.
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-    UI[HTML + CSS retro] --> CREATE[Creador]
-    UI --> SCAN[Lector]
-    CREATE --> MATRIX[qrcode-generator]
-    MATRIX --> CANVAS[Canvas local]
+    UI[HTML + CSS retro] --> CREATE[Creador multiformato]
+    UI --> SCAN[Lector multiformato]
+    CREATE --> QR[qrcode-generator]
+    CREATE --> BWIP[bwip-js / BWIPP]
+    QR --> CANVAS[Canvas local]
+    BWIP --> CANVAS
     CANVAS --> EXPORT[PNG / JPG / WebP]
     SCAN --> SOURCE[Imagen / Cámara]
     SOURCE --> PIXELS[Canvas + ImageData]
-    PIXELS --> DECODE[jsQR]
-    DECODE --> RESULT[Resultado local]
+    PIXELS --> ZXING[zxing-wasm / ZXing-C++]
+    ZXING --> RESULTS[Resultados + historial volátil]
 ```
 
-No hay API, base de datos, cookies ni peticiones de datos durante el uso; la única carga externa es el avatar público de GitHub. Más detalles en la [arquitectura técnica](docs/guides/ARCHITECTURE.md).
+El WASM del lector se incluye como binario verificable y como recurso Base64 local para conservar la apertura directa mediante `file://`. La única petición externa prevista es el avatar dinámico de HormiDev; sin conexión falta esa imagen decorativa, pero la herramienta continúa funcionando.
+
+## Pruebas
+
+```bash
+make validate
+```
+
+El banco principal está en [`tests/index.html`](tests/index.html) y se puede abrir directamente. Comprueba ciclos generar→leer de los 17 formatos, GS1, checksums, MaxiCode 2–6, detección múltiple, visor, historial y exportaciones.
 
 ## Documentación
 
@@ -66,6 +87,4 @@ No hay API, base de datos, cookies ni peticiones de datos durante el uso; la ún
 
 ## Tecnologías y licencias
 
-El proyecto usa JavaScript, HTML y CSS sin compilación. Incluye localmente [jsQR](https://github.com/cozmo/jsQR) bajo Apache-2.0 y [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) bajo MIT. Los avisos y copias de licencia están en [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-El código propio de HormiDev QR Tool se distribuye bajo la [licencia MIT](LICENSE).
+El código propio usa HTML, CSS y JavaScript clásico sin compilación y se distribuye bajo [MIT](LICENSE). Los motores locales son [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [bwip-js](https://github.com/metafloor/bwip-js) y [zxing-wasm](https://github.com/Sec-ant/zxing-wasm), todos documentados en [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

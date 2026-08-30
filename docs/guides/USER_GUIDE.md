@@ -4,64 +4,68 @@
 
 ## Abrir la herramienta
 
-Puedes abrir `docs/index.html` directamente o visitar la aplicación mediante GitHub Pages/Docker. Ningún modo necesita un backend.
+Abre `docs/index.html` directamente o usa GitHub Pages/Docker. La navegación superior ofrece **SCAN CODE** (`#scan`) y **CREATE CODE** (`#create`); ninguno necesita backend.
 
-La navegación superior tiene dos modos:
+## Formatos
 
-- **SCAN QR** para leer códigos.
-- **CREATE QR** para generar y descargar códigos.
+- 1D: EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, GS1-128, ITF-14, Codabar e Interleaved 2 of 5.
+- 2D: QR Code, Data Matrix, PDF417, Aztec Code, GS1 DataMatrix, GS1 QR Code y MaxiCode.
 
-La ruta queda reflejada como `#scan` o `#create`, por lo que cada modo puede enlazarse directamente.
+DotCode no está incluido. La interfaz muestra únicamente formatos que puede generar y leer offline con los motores versionados.
 
 ## Escanear una imagen
 
-1. Pulsa la zona **Arrastra o selecciona** o suelta una imagen sobre ella.
-2. Espera al primer análisis local.
-3. Si el QR es pequeño o queda fuera del centro, utiliza el control de zoom y arrastra la imagen con el ratón o el dedo.
-4. Pulsa **Centrar** para recuperar la vista completa o **Escanear vista** para analizar el encuadre actual.
-5. Si se encuentra un QR, aparecerán el contenido, la versión y las acciones disponibles.
-6. Usa **Copiar** para llevar el texto al portapapeles. Si es una URL HTTP/HTTPS, también aparecerá **Abrir enlace**.
+1. Selecciona **Todos**, una familia 1D/2D o un formato concreto.
+2. Pulsa **Arrastra o selecciona** o suelta una imagen sobre la zona.
+3. Si el código es pequeño, amplía hasta 5× y arrastra la imagen con ratón o dedo.
+4. Usa **Centrar** para recuperar la vista completa o **Escanear vista** para repetir el análisis.
+5. Cada código encontrado aparece en una tarjeta con simbología, identificador GS1, orientación, contenido y acciones.
 
-Se admiten los formatos que pueda decodificar el navegador, normalmente PNG, JPEG, WebP y GIF. El límite preventivo es 20 MB. Para mejorar una lectura difícil usa una imagen nítida, completa y con buen contraste.
+Una imagen puede producir varios resultados. Los contornos alternan verde y cian. **Abrir** solo aparece para URLs `http:` o `https:` y nunca se ejecuta automáticamente.
 
-## Historial de sesión
+Se admiten los formatos de imagen que decodifique el navegador, normalmente PNG, JPEG, WebP y GIF, hasta 20 MB.
 
-Cada lectura correcta se añade al minihistorial situado bajo el resultado. Conserva hasta ocho entradas con hora, origen, versión, copia y apertura segura de URLs. Las repeticiones consecutivas se agrupan con un contador. **Borrar todo** lo vacía manualmente; recargar o cerrar la página lo elimina automáticamente porque nunca se guarda en almacenamiento persistente.
+## Historial volátil
+
+Las últimas ocho lecturas se mantienen en memoria con hora, origen, formato y clasificación GS1. Las repeticiones consecutivas se agrupan. **Borrar todo** lo vacía; recargar o cerrar la página lo elimina porque no se usa almacenamiento persistente.
 
 ## Escanear con cámara
 
-1. Despliega **Activar opción de cámara**; abrirla todavía no solicita permisos.
-2. Selecciona una cámara o conserva la preferencia por la trasera.
-3. Pulsa **Iniciar cámara** y concede permiso al navegador.
-4. Centra el QR dentro del marco.
-5. Pulsa **Detener** o cierra la opción de cámara cuando termines.
+1. Despliega **Activar opción de cámara**; hacerlo todavía no pide permisos.
+2. Elige el dispositivo y pulsa **Iniciar cámara**.
+3. Centra el símbolo y mantén la imagen estable.
+4. Pulsa **Detener** o cierra el bloque al terminar.
 
-La cámara se detiene automáticamente al cambiar a **CREATE QR** o al ocultar la pestaña. Si está bloqueada al abrir el HTML directamente, usa `make` y entra por `http://localhost:8080`, o utiliza GitHub Pages mediante HTTPS.
+El lector limita el trabajo por fotograma y evita registrar el mismo contenido repetidamente. La cámara se detiene al cambiar de vista u ocultar la pestaña. Para permisos consistentes usa HTTPS o `http://localhost`; la carga de archivos sigue disponible bajo `file://`.
 
-## Crear un QR
+MaxiCode requiere una captura frontal, monocroma, sin rotación ni inclinación y con borde blanco suficiente.
 
-Selecciona el tipo de contenido y completa sus campos:
+## Crear un código
 
-- **Texto:** cualquier texto, incluido Unicode.
-- **URL:** añade `https://` automáticamente cuando falta un esquema.
-- **Wi-Fi:** nombre, seguridad, contraseña y opción de red oculta.
-- **Email:** destinatario, asunto y cuerpo.
-- **Teléfono:** crea un enlace `tel:`.
-- **SMS:** número y mensaje en formato `SMSTO`.
+Selecciona la simbología antes de escribir. El formulario cambia para mostrar únicamente las reglas relevantes:
 
-La vista previa se actualiza mientras escribes. Si el contenido excede la capacidad de un QR, la aplicación lo indicará sin generar una imagen incompleta.
+- EAN, UPC e ITF-14 aceptan el contenido sin checksum y lo calculan, o validan el dígito proporcionado.
+- Code 39 valida su alfabeto; Codabar permite seleccionar inicio y fin A–D.
+- Code 39 e Interleaved 2 of 5 ofrecen checksum opcional.
+- GS1-128, GS1 DataMatrix y GS1 QR usan filas guiadas de identificadores de aplicación y muestran el payload normalizado.
+- Data Matrix permite forma y tamaño; PDF417 ofrece filas, columnas, corrección y modo compacto.
+- Aztec ofrece selección automática, compacta o completa, capas y porcentaje de corrección.
+- MaxiCode incluye los modos 2–6. Los modos 2 y 3 piden código postal, país ISO numérico, servicio y mensaje secundario.
+- QR normal conserva presets de texto, URL, Wi-Fi, email, teléfono y SMS.
 
-## Personalización segura
+La previsualización se actualiza en vivo. Los errores de longitud, caracteres, checksum o capacidad aparecen sin producir un símbolo incompleto.
 
-- Usa colores oscuros para los módulos y claros para el fondo. El aviso de contraste aparece por debajo de 4.5:1.
-- Conserva un margen de cuatro módulos para máxima compatibilidad.
-- Los módulos pueden ser cuadrados, redondeados o circulares.
-- Los patrones de referencia admiten color exterior, centro y forma cuadrada o redondeada.
-- Un logo ocupa entre el 10% y el 20% del lienzo. Al añadirlo se selecciona corrección **H** automáticamente.
-- Los fondos transparentes son apropiados para PNG/WebP; JPG los sustituye por el color de fondo elegido.
+## GS1 guiado
 
-Los diseños extremos pueden ser menos legibles para cámaras antiguas. Comprueba siempre el resultado con **SCAN QR** antes de imprimirlo.
+Cada fila contiene un identificador de aplicación y su valor. Están disponibles los AIs habituales `00`, `01`, `10`, `11`, `15`, `17`, `21`, `30`, `37`, `410` y `414`. Las longitudes fijas, campos numéricos y separadores FNC1 se validan antes de generar.
 
-## Descargar
+El lector muestra el contenido GS1 normalizado; los paréntesis son una ayuda de introducción y no forman parte de los datos codificados.
 
-Elige 512, 1024 o 2048 píxeles y, para JPG/WebP, la calidad. Después pulsa el formato deseado. Los archivos usan un nombre como `hormidev-qr-2026-08-30T12-00-00.png`.
+## Diseño y exportación
+
+- Todos los formatos permiten color, fondo transparente, margen, escala y rotación cuando son compatibles.
+- Los códigos 1D permiten altura y texto legible.
+- QR normal añade módulos cuadrados/redondeados/circulares, referencias independientes y logo central protegido con corrección H automática.
+- Conserva código oscuro, fondo claro y margen suficiente; el aviso aparece con contraste inferior a 4.5:1.
+
+Elige 512, 1024 o 2048 píxeles y descarga PNG, JPG o WebP. JPG sustituye la transparencia por el color de fondo. WebP se desactiva si el navegador no puede codificarlo. El nombre incluye formato y fecha, por ejemplo `hormidev-code128-2026-08-30T12-00-00.png`.

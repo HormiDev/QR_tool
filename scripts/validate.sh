@@ -18,9 +18,18 @@ if grep -R -n -E '(src|href)="https?://' docs/index.html docs/assets/css docs/as
 fi
 
 # Confirma los archivos imprescindibles para los tres modos de uso.
-for required in docs/index.html docs/.nojekyll Dockerfile nginx.conf Makefile; do
+for required in \
+  docs/index.html docs/.nojekyll Dockerfile nginx.conf Makefile \
+  docs/assets/vendor/bwip-js-4.11.2.js \
+  docs/assets/vendor/zxing-wasm-reader-3.1.3.js \
+  docs/assets/vendor/zxing-reader-3.1.3.wasm \
+  docs/assets/vendor/zxing-reader-3.1.3-base64.js; do
   test -f "$required"
 done
+
+# Verifica que el binario oficial del lector no haya cambiado.
+wasm_hash=$(sha256sum docs/assets/vendor/zxing-reader-3.1.3.wasm | cut -d ' ' -f 1)
+test "$wasm_hash" = "2ebda08a93eea3efcd8399cda6b276e6a0b1de4fec60b4d8988a047de4c6d1ba"
 
 node tests/node-tests.js
 echo "PASS · validación estática completada"

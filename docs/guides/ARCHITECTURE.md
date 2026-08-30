@@ -4,55 +4,67 @@
 
 ## Principios
 
-HormiDev QR Tool es una aplicación estática sin fase de compilación. Los scripts se cargan en orden mediante etiquetas clásicas para que funcionen tanto desde `file://` como desde un servidor web. Todo se agrupa bajo el espacio global `window.QRTool` para evitar nombres globales dispersos.
-
-## Componentes
+La aplicación es estática y no tiene compilación. Los scripts IIFE clásicos se cargan en orden para funcionar desde `file://` y se agrupan bajo `window.QRTool`. Los datos cruzan interfaces internas pequeñas: configuración validada → Canvas, e `ImageData` → colección de resultados.
 
 ```text
 docs/index.html
- ├── assets/css/        Diseño base, componentes y responsive
- ├── assets/js/         Lógica propia por responsabilidad
- ├── assets/vendor/     Dependencias y licencias locales
- └── guides/            Documentación servida con el proyecto
+ ├── assets/css/        Base, componentes y responsive
+ ├── assets/js/         Código propio por responsabilidad
+ ├── assets/vendor/     Motores, WASM y licencias locales
+ └── guides/            Documentación publicada
 ```
 
-Los scripts propios se reparten así:
+## Componentes propios
 
-- `utils.js`: DOM, estados, bytes, imágenes y descargas.
-- `payloads.js`: formatos de texto, URL, Wi-Fi, email, teléfono y SMS.
-- `qr-renderer.js`: matriz, dibujo de módulos, referencias, logo y contraste.
-- `creator.js`: formulario, previsualización y exportación.
-- `image-viewer.js`: zoom, arrastre táctil/ratón y encuadre de imágenes.
-- `scan-history.js`: últimas lecturas en memoria, agrupación y acciones locales.
-- `scanner.js`: archivos, cámara, decodificación y resultados.
-- `navigation.js`: vistas enlazables por hash y liberación de cámara.
-- `app.js`: arranque coordinado.
+- `barcode-formats.js`: catálogo de 17 formatos, checksums, GS1 y MaxiCode.
+- `barcode-generator.js`: adaptador común sobre QR artístico y bwip-js.
+- `barcode-reader.js`: carga local de zxing-wasm y normalización de resultados.
+- `gs1-editor.js`: filas accesibles de identificadores de aplicación.
+- `creator.js`: estado de formularios, previsualización y exportación.
+- `qr-renderer.js`: módulos, referencias, logo y contraste del QR artístico.
+- `image-viewer.js`: zoom y desplazamiento del encuadre cargado.
+- `scanner.js`: archivos, filtros, cámara y planificación asíncrona.
+- `scanner-results.js`: tarjetas de resultado y acciones seguras.
+- `scan-history.js`: ocho lecturas en memoria y agrupación de repeticiones.
+- `navigation.js` y `app.js`: rutas por hash, liberación de cámara y arranque.
 
-## Flujo de creación
+## Flujo de generación
 
-1. El formulario convierte el preset en una cadena estándar.
-2. `qrcode-generator` convierte los bytes UTF-8 en una matriz QR.
-3. El renderizador dibuja la matriz y sus opciones sobre Canvas.
-4. La vista previa reutiliza el mismo renderizador que la exportación.
-5. `canvas.toBlob()` crea el archivo local y una URL temporal inicia la descarga.
-6. La URL temporal se revoca después de usarla.
+```text
+Formulario
+   ├─ QR normal ─> payloads ─> qrcode-generator ─> render QR artístico
+   └─ Resto ─────> validadores ─> bwip-js/BWIPP ─> Canvas estándar
+                                                  │
+                                                  └─> ajuste sin deformar
+                                                           └─> PNG/JPG/WebP
+```
 
-El logo no se incorpora al contenido: se dibuja sobre el centro con una protección clara y un tamaño limitado. La corrección H permite recuperar parte de los módulos cubiertos.
+El adaptador devuelve `payload`, motor y metadatos. La exportación vuelve a renderizar con la resolución seleccionada. Para JPEG se fuerza un fondo sólido. El logo QR se dibuja solo en memoria y no modifica el payload.
+
+Los formatos GS1 reciben cadenas de elementos como `(01)…(10)…`; BWIPP valida los AIs e inserta FNC1. MaxiCode 2/3 concatena mensaje primario y secundario con separadores ASCII 29.
 
 ## Flujo de lectura
 
 ```text
 Archivo local ─┐
-               ├─> Canvas ─> ImageData RGBA ─> jsQR ─> texto/URL
-Cámara WebRTC ─┘
+               ├─> Canvas ─> ImageData ─> barcode-reader ─> zxing-wasm
+Cámara WebRTC ─┘                                      │
+                                                     └─> Result[]
+                                                          ├─ contornos
+                                                          ├─ tarjetas
+                                                          └─ historial
 ```
 
-Las imágenes se dibujan en un visor estable de 800 × 600 píxeles. El usuario puede ampliar hasta 5× y desplazar el original antes de volver a analizar el encuadre visible, mejorando los QR pequeños. La cámara se muestrea aproximadamente cada 140 ms; los fotogramas no se guardan. El resultado solo habilita un enlace cuando `URL` confirma que el protocolo es HTTP o HTTPS.
+Cada resultado interno contiene texto, formato, etiqueta, identificador AIM, clasificación GS1, posición, orientación e indicadores de inversión/reflejo. UPC-E se recupera desde los metadatos de ZXing; ITF de 14 dígitos se clasifica como ITF-14.
 
-## Estado y datos
+Las imágenes usan un visor de 800 × 600 y se analizan completas o en el encuadre de zoom. La cámara limita el Canvas a 1100 píxeles, no solapa llamadas WASM y busca hasta cuatro símbolos por fotograma; publica como máximo uno nuevo por ciclo y deduplica durante 2,5 segundos.
 
-Solo se conservan en memoria el stream activo, la imagen de logo decodificada y un máximo de ocho lecturas recientes. No se usa almacenamiento local, IndexedDB, cookies, service worker, backend ni analítica. Recargar la página elimina todo el estado. El avatar de cabecera se solicita al perfil público de GitHub para reflejar automáticamente sus cambios; sin conexión, únicamente faltará esa imagen decorativa.
+## WASM offline y `file://`
 
-## Compatibilidad con `file://`
+El IIFE oficial de zxing-wasm normalmente resuelve su binario mediante URL. `barcode-reader.js` entrega `wasmBinary` explícitamente a partir de `zxing-reader-3.1.3-base64.js`, por lo que nunca ejecuta `fetch()`. El `.wasm` original también se conserva para verificación de hash y futuras estrategias bajo servidor.
 
-Los módulos ES suelen estar sujetos a restricciones CORS al abrir archivos locales. Por eso los scripts son IIFE clásicos ordenados en `index.html`. Todas las rutas a CSS, JavaScript e imágenes son relativas y no dependen del dominio o subruta.
+La conversión Base64 se realiza una vez al primer escaneo; después se libera la cadena y se reutiliza la misma instancia WebAssembly.
+
+## Estado y privacidad
+
+Solo se mantienen en memoria el stream, logo, imagen del visor, módulo WASM y ocho lecturas. No hay localStorage, IndexedDB, cookies, service worker, backend ni analítica. La única petición externa prevista es el avatar dinámico de GitHub; sin conexión solo falta esa imagen decorativa.

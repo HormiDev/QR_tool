@@ -4,43 +4,75 @@
 
 ## Requisitos
 
-Para modificar el frontend basta un editor y un navegador moderno. Node.js se usa únicamente para la validación automatizada; Docker es opcional para servir la aplicación.
+Para editar el frontend basta un navegador moderno. Node.js ejecuta la validación portable y Docker es opcional. No hay `package.json`, gestor de paquetes, bundler ni paso de compilación.
 
 ## Convenciones
 
-- Mantén el frontend dentro de `docs/`.
-- Usa rutas relativas y no añadas CDN ni fuentes remotas.
-- Encapsula cada archivo JavaScript en una IIFE bajo `window.QRTool`.
+- Mantén todo el frontend publicable dentro de `docs/` y usa rutas relativas.
+- Encapsula cada script propio en una IIFE bajo `window.QRTool`.
 - Coloca un comentario breve y descriptivo sobre cada función propia.
-- Divide una responsabilidad nueva en un archivo propio antes de hacer crecer funciones existentes.
-- No modifiques los archivos de `assets/vendor/`; actualízalos desde su distribución oficial junto con versión, checksum y licencia.
-- Evita insertar contenido del usuario mediante `innerHTML`. Los resultados se escriben con `textContent` o propiedades de formulario.
+- Separa catálogo, validación, renderizado, lectura, UI y estado antes de crear archivos o funciones kilométricos.
+- No insertes contenido de usuario mediante `innerHTML`; utiliza `textContent`, `value` y nodos DOM.
+- No añadas CDN, fuentes remotas, telemetría ni persistencia.
+- No edites artefactos de `assets/vendor/`; sustitúyelos desde su distribución oficial junto con versión, hash y licencia.
 
-## Validación automática
+## Contratos internos
 
-Ejecuta:
+`BarcodeGenerator.render(canvas, format, values, config)` valida, renderiza y devuelve:
+
+```text
+{ engine, payload, version?, symbolWidth?, symbolHeight?, options }
+```
+
+`BarcodeReader.read(imageData, filter, maximum)` devuelve una promesa de:
+
+```text
+[{ text, format, formatKey, formatLabel, symbologyIdentifier,
+   isGs1, position, orientation, isInverted, isMirrored, extra }]
+```
+
+Los identificadores públicos de formato están centralizados en `barcode-formats.js`. Añadir uno exige catálogo de lectura, `bcid` de generación, validador, opción de UI, documentación y ciclo de prueba.
+
+## Pruebas
+
+Ejecuta la parte portable:
 
 ```bash
 make validate
 ```
 
-La validación comprueba sintaxis JavaScript, presencia de archivos esenciales, ausencia de recursos remotos accidentales y ciclos generar→leer normales, Unicode e invertidos.
+Este objetivo comprueba sintaxis, recursos locales, hashes WASM, generación de las 17 simbologías y validadores. El banco real del navegador está en `tests/index.html` y puede abrirse con doble clic. Cubre:
 
-También puedes abrir `tests/index.html` directamente. Este banco sin frameworks prueba los payloads, el renderizador real, la lectura mediante jsQR y los formatos que soporte el navegador.
+- 17 ciclos generar→leer con zxing-wasm.
+- Checksums EAN, UPC e ITF-14.
+- GS1 guiado e identificadores AIM.
+- MaxiCode 2–6.
+- Imagen con varios símbolos, QR artístico, visor e historial.
+- PNG, JPEG, WebP, dimensiones y transparencia.
 
-## Lista manual antes de publicar
+Para automatizarlo con Chrome instalado:
 
-1. Abre `docs/index.html` mediante `file://` y prueba creación, lectura, zoom/arrastre de imagen y descargas.
-2. Ejecuta `make` y prueba permisos, selección y parada de cámara en móvil y escritorio.
-3. Genera cada preset y vuelve a escanearlo con la propia herramienta.
-4. Repite con módulos redondeados, circulares, referencias personalizadas y un logo.
-5. Comprueba teclado, foco visible, zoom al 200% y reducción de movimiento.
-6. Verifica PNG transparente, JPG con fondo sólido y WebP cuando esté disponible.
+```bash
+google-chrome --headless=new --no-sandbox --disable-gpu \
+  --allow-file-access-from-files --virtual-time-budget=60000 \
+  --dump-dom "file://$PWD/tests/index.html"
+```
 
-## Actualizar una dependencia
+El título final debe comenzar por `PASS` y el resumen indicar `45/45`.
 
-1. Revisa la licencia y los cambios de seguridad del proyecto original.
-2. Sustituye el archivo versionado en `docs/assets/vendor/`.
-3. Guarda la licencia correspondiente y actualiza `THIRD_PARTY_NOTICES.md`.
-4. Revisa el orden de carga en `docs/index.html`.
-5. Ejecuta las pruebas Node y navegador.
+## Revisión manual
+
+1. Prueba `docs/index.html` mediante `file://` y desde una subruta HTTP.
+2. Genera cada formato y vuelve a cargar su PNG en el lector.
+3. Prueba una fotografía con varios símbolos, rotación e inversión.
+4. Revisa cámara aceptada, denegada, cambio de dispositivo y parada automática.
+5. Comprueba teclado, lector de pantalla básico, 200% de zoom y movimiento reducido.
+6. Verifica nombres, MIME y transparencia de las tres exportaciones.
+
+## Actualizar motores
+
+1. Revisa versión, changelog, licencia y procedencia oficial.
+2. Sustituye IIFE/minificado y binario bajo un nombre versionado.
+3. Si cambia zxing-wasm, regenera el contenedor Base64 desde exactamente el mismo `.wasm`.
+4. Actualiza `THIRD_PARTY_NOTICES.md`, hashes y orden de carga.
+5. Ejecuta Node, banco de navegador, `file://`, Docker y GitHub Pages.

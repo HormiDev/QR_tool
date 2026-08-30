@@ -73,6 +73,14 @@
     grid-template-columns: 1fr;
   }
 
+  .gs1-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .gs1-row .gs1-ai {
+    grid-column: 1 / -1;
+  }
+
   .history-actions {
     justify-content: flex-end;
   }

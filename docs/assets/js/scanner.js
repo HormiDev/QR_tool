@@ -1,15 +1,18 @@
-// Registra la lectura desde archivos y dispositivos de cámara.
+// Coordina lectura multiformato desde imágenes y dispositivos de cámara.
 (function defineScanner(app, global) {
   "use strict";
 
   var dom = {};
   var lastFrameTime = 0;
-  var lastCameraResult = "";
+  var cameraBusy = false;
+  var scanGeneration = 0;
+  var recentCameraResults = {};
 
   // Guarda las referencias DOM usadas por el escáner.
   function cacheElements() {
     dom.file = app.Utils.byId("scan-file");
     dom.dropZone = app.Utils.byId("drop-zone");
+    dom.filter = app.Utils.byId("scan-format-filter");
     dom.cameraSelect = app.Utils.byId("camera-select");
     dom.cameraOptions = app.Utils.byId("camera-options");
     dom.startButton = app.Utils.byId("camera-start");
@@ -18,129 +21,103 @@
     dom.canvas = app.Utils.byId("scan-canvas");
     dom.placeholder = app.Utils.byId("scan-placeholder");
     dom.status = app.Utils.byId("scan-status");
-    dom.result = app.Utils.byId("scan-result");
-    dom.resultText = app.Utils.byId("result-text");
-    dom.resultVersion = app.Utils.byId("result-version");
-    dom.copyButton = app.Utils.byId("copy-result");
-    dom.copyFeedback = app.Utils.byId("copy-feedback");
-    dom.openLink = app.Utils.byId("open-result");
   }
 
-  // Ajusta el canvas a la imagen sin exceder el límite de proceso.
+  // Ajusta el canvas a la cámara sin exceder el límite de proceso.
   function fitDimensions(width, height, maximum) {
     var ratio = Math.min(1, maximum / Math.max(width, height));
-    return {
-      width: Math.max(1, Math.round(width * ratio)),
-      height: Math.max(1, Math.round(height * ratio))
-    };
+    return { width: Math.max(1, Math.round(width * ratio)), height: Math.max(1, Math.round(height * ratio)) };
   }
 
-  // Decodifica los píxeles actuales del canvas con soporte de inversión.
-  function decodeCanvas() {
-    var context = dom.canvas.getContext("2d", { willReadFrequently: true });
-    var imageData = context.getImageData(0, 0, dom.canvas.width, dom.canvas.height);
-    return global.jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" });
+  // Devuelve los puntos ordenados de un contorno detectado.
+  function resultPoints(result) {
+    if (!result.position) return [];
+    return [result.position.topLeft, result.position.topRight, result.position.bottomRight, result.position.bottomLeft];
   }
 
-  // Dibuja el contorno localizado alrededor del QR de una imagen.
-  function drawLocation(code) {
-    if (!code || !code.location) return;
+  // Dibuja los contornos localizados sin borrar el encuadre actual.
+  function drawLocations(results) {
     var context = dom.canvas.getContext("2d");
-    var points = [
-      code.location.topLeftCorner,
-      code.location.topRightCorner,
-      code.location.bottomRightCorner,
-      code.location.bottomLeftCorner
-    ];
-    context.save();
-    context.strokeStyle = "#a3e635";
-    context.lineWidth = Math.max(3, dom.canvas.width / 220);
-    context.shadowBlur = 8;
-    context.shadowColor = "#a3e635";
-    context.beginPath();
-    context.moveTo(points[0].x, points[0].y);
-    // Une las esquinas restantes del contorno localizado.
-    points.slice(1).forEach(function addOutlinePoint(point) {
-      context.lineTo(point.x, point.y);
+    results.forEach(function drawResultOutline(result, index) {
+      var points = resultPoints(result);
+      if (!points.length) return;
+      context.save();
+      context.strokeStyle = index % 2 ? "#22d3ee" : "#a3e635";
+      context.lineWidth = Math.max(3, dom.canvas.width / 220);
+      context.shadowBlur = 8;
+      context.shadowColor = context.strokeStyle;
+      context.beginPath();
+      context.moveTo(points[0].x, points[0].y);
+      points.slice(1).forEach(function addOutlinePoint(point) { context.lineTo(point.x, point.y); });
+      context.closePath();
+      context.stroke();
+      context.restore();
     });
-    context.closePath();
-    context.stroke();
-    context.restore();
   }
 
-  // Presenta un resultado y habilita acciones apropiadas a su contenido.
-  function showResult(code, source) {
-    dom.result.hidden = false;
-    dom.resultText.value = code.data;
-    dom.resultVersion.textContent = "QR versión " + code.version + " · " + source;
-    dom.copyFeedback.textContent = "";
-    if (app.Utils.isHttpUrl(code.data)) {
-      dom.openLink.href = code.data;
-      dom.openLink.hidden = false;
-    } else {
-      dom.openLink.removeAttribute("href");
-      dom.openLink.hidden = true;
-    }
-    app.ScanHistory.add(code.data, source, code.version);
-    app.Utils.setStatus(dom.status, "Código QR detectado correctamente.", "success");
+  // Publica una colección de resultados y su estado accesible.
+  function showResults(results, source) {
+    drawLocations(results);
+    app.ScannerResults.render(results, source);
+    var message = results.length === 1 ? "Código detectado correctamente." : results.length + " códigos detectados correctamente.";
+    app.Utils.setStatus(dom.status, message, "success");
   }
 
-  // Limpia el resultado antes de iniciar un análisis nuevo.
-  function clearResult() {
-    dom.result.hidden = true;
-    dom.resultText.value = "";
-    dom.openLink.hidden = true;
-    dom.copyFeedback.textContent = "";
+  // Limpia el panel antes de iniciar un análisis nuevo.
+  function clearResults() {
+    app.ScannerResults.clear();
   }
 
-  // Analiza únicamente el encuadre visible después de zoom o arrastre.
-  function scanCurrentView(showNotFound) {
-    if (!app.ImageViewer.hasImage() || app.state.cameraStream) return;
-    clearResult();
+  // Ejecuta el lector sobre los píxeles visibles.
+  function decodeCanvas(maximum) {
+    return app.BarcodeReader.readCanvas(dom.canvas, dom.filter.value, maximum);
+  }
+
+  // Analiza únicamente el encuadre visible tras zoom o arrastre.
+  async function scanCurrentView(showNotFound) {
+    if (!app.ImageViewer.hasImage() || app.state.cameraStream) return [];
+    var generation = ++scanGeneration;
+    clearResults();
     app.ImageViewer.render();
-    var code = decodeCanvas();
-    if (code) {
-      drawLocation(code);
-      showResult(code, "vista ajustada");
-      return;
+    app.Utils.setStatus(dom.status, "Analizando vista con el lector multiformato...", "working");
+    try {
+      var results = await decodeCanvas(0);
+      if (generation !== scanGeneration || app.state.cameraStream) return [];
+      if (results.length) {
+        showResults(results, "imagen");
+        return results;
+      }
+      var message = showNotFound
+        ? "No se encontró ningún código compatible. Ajusta el zoom o centra mejor la imagen."
+        : "Ajusta el zoom o desplaza la imagen para centrar el código dentro del visor.";
+      app.Utils.setStatus(dom.status, message, showNotFound ? "error" : "idle");
+      return [];
+    } catch (error) {
+      if (generation === scanGeneration) app.Utils.setStatus(dom.status, "No se pudo analizar la imagen: " + error.message, "error");
+      return [];
     }
-    var message = showNotFound
-      ? "No se encontró un QR en esta vista. Amplía y arrastra la imagen para centrarlo."
-      : "Ajusta el zoom o desplaza la imagen para centrar el QR dentro del visor.";
-    app.Utils.setStatus(dom.status, message, showNotFound ? "error" : "idle");
   }
 
-  // Procesa una imagen subida y muestra su primer código QR.
+  // Procesa una imagen subida y conserva el visor interactivo.
   async function scanImageFile(file) {
     if (!file) return;
-    clearResult();
+    clearResults();
     stopCamera(true);
     if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) {
       app.Utils.setStatus(dom.status, "Selecciona una imagen válida de hasta 20 MB.", "error");
       return;
     }
     try {
-      app.Utils.setStatus(dom.status, "Analizando imagen...", "working");
+      app.Utils.setStatus(dom.status, "Preparando imagen...", "working");
       var image = await app.Utils.loadImageFile(file);
       app.ImageViewer.load(image);
       dom.canvas.hidden = false;
       dom.placeholder.hidden = true;
-      scanCurrentView(true);
+      await scanCurrentView(true);
     } catch (error) {
       app.Utils.setStatus(dom.status, error.message || "No se pudo analizar la imagen.", "error");
     } finally {
       dom.file.value = "";
-    }
-  }
-
-  // Copia el resultado usando la API moderna o un fallback compatible.
-  async function copyResult() {
-    if (!dom.resultText.value) return;
-    try {
-      await app.Utils.copyText(dom.resultText.value);
-      dom.copyFeedback.textContent = "¡COPIADO!";
-    } catch (error) {
-      dom.copyFeedback.textContent = "No se pudo copiar";
     }
   }
 
@@ -153,18 +130,14 @@
     return "No se pudo iniciar la cámara: " + (error.message || error.name);
   }
 
-  // Actualiza el selector con las cámaras que permite ver el navegador.
+  // Actualiza el selector con las cámaras visibles para el navegador.
   async function refreshCameraList() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
     var devices = await navigator.mediaDevices.enumerateDevices();
-    // Conserva únicamente entradas de vídeo.
-    var cameras = devices.filter(function selectVideoInputs(device) {
-      return device.kind === "videoinput";
-    });
+    var cameras = devices.filter(function selectVideoInputs(device) { return device.kind === "videoinput"; });
     var activeTrack = app.state.cameraStream && app.state.cameraStream.getVideoTracks()[0];
     var activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : "";
     dom.cameraSelect.innerHTML = "";
-    // Añade una opción legible para cada dispositivo encontrado.
     cameras.forEach(function appendCamera(camera, index) {
       var option = document.createElement("option");
       option.value = camera.deviceId;
@@ -180,52 +153,75 @@
     }
   }
 
-  // Construye las restricciones adecuadas para la cámara seleccionada.
+  // Construye las restricciones para la cámara seleccionada.
   function cameraConstraints() {
-    if (dom.cameraSelect.value) {
-      return { video: { deviceId: { exact: dom.cameraSelect.value } }, audio: false };
-    }
+    if (dom.cameraSelect.value) return { video: { deviceId: { exact: dom.cameraSelect.value } }, audio: false };
     return { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
   }
 
-  // Analiza fotogramas de cámara a intervalos controlados.
+  // Indica si un resultado de cámara se mostró recientemente.
+  function isRecentCameraResult(result) {
+    var now = Date.now();
+    var key = result.formatKey + "\n" + result.text;
+    var recent = recentCameraResults[key] && now - recentCameraResults[key] < 2500;
+    recentCameraResults[key] = now;
+    Object.keys(recentCameraResults).forEach(function discardOldResult(oldKey) {
+      if (now - recentCameraResults[oldKey] > 10000) delete recentCameraResults[oldKey];
+    });
+    return recent;
+  }
+
+  // Procesa un fotograma sin solapar llamadas asíncronas al WASM.
+  async function analyzeCameraFrame() {
+    if (cameraBusy || dom.video.readyState < 2) return;
+    cameraBusy = true;
+    var dimensions = fitDimensions(dom.video.videoWidth, dom.video.videoHeight, 1100);
+    var context = dom.canvas.getContext("2d", { willReadFrequently: true });
+    dom.canvas.width = dimensions.width;
+    dom.canvas.height = dimensions.height;
+    context.drawImage(dom.video, 0, 0, dimensions.width, dimensions.height);
+    try {
+      var results = await decodeCanvas(4);
+      var fresh = results.filter(function removeRecentResult(result) { return !isRecentCameraResult(result); });
+      if (fresh.length && app.state.cameraStream) showResults([fresh[0]], "cámara");
+    } catch (error) {
+      app.Utils.setStatus(dom.status, "Error del lector: " + error.message, "error");
+    } finally {
+      cameraBusy = false;
+    }
+  }
+
+  // Programa análisis de cámara a intervalos controlados.
   function scanCameraFrame(timestamp) {
     if (!app.state.cameraStream) return;
-    if (dom.video.readyState >= 2 && timestamp - lastFrameTime > 140) {
+    if (timestamp - lastFrameTime > 180) {
       lastFrameTime = timestamp;
-      var dimensions = fitDimensions(dom.video.videoWidth, dom.video.videoHeight, 960);
-      var context = dom.canvas.getContext("2d", { willReadFrequently: true });
-      dom.canvas.width = dimensions.width;
-      dom.canvas.height = dimensions.height;
-      context.drawImage(dom.video, 0, 0, dimensions.width, dimensions.height);
-      var code = decodeCanvas();
-      if (code && code.data !== lastCameraResult) {
-        lastCameraResult = code.data;
-        showResult(code, "cámara");
-      }
+      analyzeCameraFrame();
     }
     app.state.cameraFrame = global.requestAnimationFrame(scanCameraFrame);
   }
 
   // Solicita permiso e inicia el vídeo de la cámara elegida.
   async function startCamera() {
-    clearResult();
+    clearResults();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       app.Utils.setStatus(dom.status, "La cámara no está disponible aquí. Usa Docker/localhost, GitHub Pages o sube una imagen.", "error");
       return;
     }
     stopCamera(true);
     try {
-      app.Utils.setStatus(dom.status, "Solicitando acceso a la cámara...", "working");
+      app.Utils.setStatus(dom.status, "Cargando lector y solicitando acceso a la cámara...", "working");
+      await app.BarcodeReader.prepare();
       app.state.cameraStream = await navigator.mediaDevices.getUserMedia(cameraConstraints());
       app.ImageViewer.setEnabled(false);
       dom.video.srcObject = app.state.cameraStream;
       await dom.video.play();
       dom.video.hidden = false;
+      dom.canvas.hidden = false;
       dom.placeholder.hidden = true;
       dom.startButton.disabled = true;
       dom.stopButton.disabled = false;
-      lastCameraResult = "";
+      recentCameraResults = {};
       await refreshCameraList();
       app.Utils.setStatus(dom.status, "Cámara activa. Centra un código dentro del marco.", "working");
       app.state.cameraFrame = global.requestAnimationFrame(scanCameraFrame);
@@ -237,32 +233,29 @@
 
   // Detiene todas las pistas y el bucle de análisis de cámara.
   function stopCamera(silent) {
+    scanGeneration += 1;
     if (app.state.cameraFrame) {
       global.cancelAnimationFrame(app.state.cameraFrame);
       app.state.cameraFrame = null;
     }
     if (app.state.cameraStream) {
-      // Libera físicamente cada pista concedida por el navegador.
-      app.state.cameraStream.getTracks().forEach(function stopMediaTrack(track) {
-        track.stop();
-      });
+      app.state.cameraStream.getTracks().forEach(function stopMediaTrack(track) { track.stop(); });
       app.state.cameraStream = null;
     }
-    if (dom.video) {
-      dom.video.pause();
-      dom.video.srcObject = null;
-      dom.video.hidden = true;
-      dom.startButton.disabled = false;
-      dom.stopButton.disabled = true;
-    }
+    cameraBusy = false;
+    if (!dom.video) return;
+    dom.video.pause();
+    dom.video.srcObject = null;
+    dom.video.hidden = true;
+    dom.startButton.disabled = false;
+    dom.stopButton.disabled = true;
     if (app.ImageViewer && app.ImageViewer.hasImage()) {
       app.ImageViewer.setEnabled(true);
-    } else if (dom.canvas) {
-      var context = dom.canvas.getContext("2d");
-      context.clearRect(0, 0, dom.canvas.width, dom.canvas.height);
+    } else {
+      dom.canvas.getContext("2d").clearRect(0, 0, dom.canvas.width, dom.canvas.height);
       dom.placeholder.hidden = false;
     }
-    if (!silent && dom.status) {
+    if (!silent) {
       var message = app.ImageViewer.hasImage() ? "Cámara detenida. Se ha restaurado la imagen cargada." : "Cámara detenida.";
       app.Utils.setStatus(dom.status, message, "idle");
     }
@@ -302,17 +295,22 @@
     scanImageFile(event.dataTransfer.files[0]);
   }
 
+  // Repite la lectura al cambiar el filtro activo.
+  function handleFilterChange() {
+    if (app.ImageViewer.hasImage() && !app.state.cameraStream) scanCurrentView(true);
+  }
+
   // Libera la cámara cuando la pestaña deja de estar visible.
   function handleVisibilityChange() {
     if (document.hidden) stopCamera(true);
   }
 
-  // Detiene la cámara cuando el usuario cierra su opción desplegable.
+  // Detiene la cámara cuando se cierra su bloque opcional.
   function handleCameraOptionToggle() {
     if (!dom.cameraOptions.open && app.state.cameraStream) stopCamera(false);
   }
 
-  // Registra los eventos y prepara el lector QR.
+  // Registra los eventos y prepara el lector multiformato.
   function init() {
     cacheElements();
     app.ImageViewer.init({ onViewChange: scanCurrentView });
@@ -321,14 +319,11 @@
     dom.dropZone.addEventListener("dragover", showDragState);
     dom.dropZone.addEventListener("dragleave", hideDragState);
     dom.dropZone.addEventListener("drop", handleDrop);
+    dom.filter.addEventListener("change", handleFilterChange);
     dom.startButton.addEventListener("click", startCamera);
-    // Distingue la parada manual para mostrar confirmación.
-    dom.stopButton.addEventListener("click", function stopFromButton() {
-      stopCamera(false);
-    });
+    dom.stopButton.addEventListener("click", function stopFromButton() { stopCamera(false); });
     dom.cameraSelect.addEventListener("change", changeCamera);
     dom.cameraOptions.addEventListener("toggle", handleCameraOptionToggle);
-    dom.copyButton.addEventListener("click", copyResult);
     document.addEventListener("visibilitychange", handleVisibilityChange);
   }
 

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
-  <meta name="description" content="Escanea y crea códigos QR en tu navegador, sin subir datos.">
-  <title>HormiDev QR Tool</title>
+  <meta name="description" content="Escanea y crea 17 formatos QR y de códigos de barras sin subir datos.">
+  <title>HormiDev QR Tool · QR &amp; Barcode Lab</title>
   <link rel="icon" href="https://github.com/HormiDev.png?size=64">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
@@ -18,55 +18,60 @@
   <header class="site-header">
     <a class="brand" href="https://github.com/HormiDev/QR_tool" target="_blank" rel="noopener noreferrer" aria-label="Abrir el repositorio de HormiDev QR Tool en GitHub">
       <img src="https://github.com/HormiDev.png?size=160" alt="Avatar de HormiDev" width="56" height="56">
-      <span>
-        <strong>HormiDev</strong>
-        <span>QR TOOL</span>
-      </span>
+      <span><strong>HormiDev</strong><span>QR TOOL</span><small>QR &amp; BARCODE LAB</small></span>
     </a>
     <p class="privacy-chip"><span aria-hidden="true">●</span> DATA 100% LOCAL</p>
   </header>
 
   <nav class="mode-tabs" aria-label="Modo de la aplicación">
-    <a id="tab-scan" class="mode-tab" href="#scan" aria-controls="scan-view">
-      <span aria-hidden="true">▣</span> SCAN QR
-    </a>
-    <a id="tab-create" class="mode-tab" href="#create" aria-controls="create-view">
-      <span aria-hidden="true">✦</span> CREATE QR
-    </a>
+    <a id="tab-scan" class="mode-tab" href="#scan" aria-controls="scan-view"><span aria-hidden="true">▣</span> SCAN CODE</a>
+    <a id="tab-create" class="mode-tab" href="#create" aria-controls="create-view"><span aria-hidden="true">✦</span> CREATE CODE</a>
   </nav>
 
   <main id="main-content" tabindex="-1">
     <section id="scan-view" class="view" aria-labelledby="scan-title">
       <div class="view-heading">
-        <p class="eyebrow">PLAYER 01 / READER</p>
-        <h1 id="scan-title">ESCANEAR CÓDIGO QR</h1>
-        <p>Sube una imagen o activa una cámara. El contenido nunca sale de tu dispositivo.</p>
+        <p class="eyebrow">PLAYER 01 / MULTI READER</p>
+        <h1 id="scan-title">ESCANEAR CÓDIGOS</h1>
+        <p>Detecta códigos 1D y 2D desde una imagen o una cámara. Todo el análisis ocurre en tu dispositivo.</p>
       </div>
 
       <div class="workspace-grid">
         <article class="panel control-panel">
-          <div class="panel-title"><span>01</span><h2>DESDE IMAGEN</h2></div>
+          <div class="panel-title"><span>01</span><h2>FUENTE Y FILTRO</h2></div>
+          <div class="field-group">
+            <label for="scan-format-filter">Formatos que buscar</label>
+            <select id="scan-format-filter">
+              <option value="all">Todos los 17 formatos</option>
+              <option value="linear">Todos los códigos 1D</option>
+              <option value="matrix">Todos los códigos 2D</option>
+              <optgroup label="Códigos de barras 1D">
+                <option value="ean13">EAN-13</option><option value="ean8">EAN-8</option><option value="upca">UPC-A</option><option value="upce">UPC-E</option>
+                <option value="code128">Code 128</option><option value="code39">Code 39</option><option value="gs1128">GS1-128</option><option value="itf14">ITF-14</option>
+                <option value="codabar">Codabar</option><option value="itf">Interleaved 2 of 5</option>
+              </optgroup>
+              <optgroup label="Códigos bidimensionales 2D">
+                <option value="qrcode">QR Code</option><option value="datamatrix">Data Matrix</option><option value="pdf417">PDF417</option><option value="aztec">Aztec Code</option>
+                <option value="gs1datamatrix">GS1 DataMatrix</option><option value="gs1qrcode">GS1 QR Code</option><option value="maxicode">MaxiCode</option>
+              </optgroup>
+            </select>
+          </div>
           <label id="drop-zone" class="drop-zone" for="scan-file">
             <input id="scan-file" type="file" accept="image/*">
             <span class="pixel-icon" aria-hidden="true">⬆</span>
             <strong>ARRASTRA O SELECCIONA</strong>
-            <small>PNG · JPEG · WEBP · GIF</small>
+            <small>PNG · JPEG · WEBP · GIF · hasta 20 MB</small>
           </label>
 
           <details id="camera-options" class="camera-options">
             <summary>▣ ACTIVAR OPCIÓN DE CÁMARA</summary>
             <div class="camera-options-body">
-              <div class="field-group">
-                <label for="camera-select">Dispositivo</label>
-                <select id="camera-select">
-                  <option value="">Cámara trasera preferida</option>
-                </select>
-              </div>
+              <div class="field-group"><label for="camera-select">Dispositivo</label><select id="camera-select"><option value="">Cámara trasera preferida</option></select></div>
               <div class="button-row">
                 <button id="camera-start" class="button button-primary" type="button">▶ INICIAR CÁMARA</button>
                 <button id="camera-stop" class="button button-secondary" type="button" disabled>■ DETENER</button>
               </div>
-              <p id="camera-help" class="field-help">Solo se pedirá permiso al iniciar. Funciona de forma más fiable en HTTPS o localhost.</p>
+              <p id="camera-help" class="field-help">Solo se pedirá permiso al iniciar. Funciona de forma fiable en HTTPS o localhost.</p>
             </div>
           </details>
         </article>
@@ -75,41 +80,27 @@
           <div class="panel-title"><span>02</span><h2>VISOR</h2></div>
           <div id="scan-stage" class="scan-stage">
             <video id="camera-video" playsinline muted hidden></video>
-            <canvas id="scan-canvas" width="640" height="480" aria-label="Vista previa de la imagen escaneada"></canvas>
+            <canvas id="scan-canvas" width="640" height="480" aria-label="Vista previa de los códigos analizados"></canvas>
             <div class="target-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <p id="scan-placeholder">ESPERANDO SEÑAL...</p>
           </div>
           <div id="image-tools" class="image-tools" hidden>
-            <div class="zoom-control">
-              <label for="image-zoom">ZOOM <output id="image-zoom-output">100%</output></label>
-              <input id="image-zoom" type="range" min="100" max="500" step="10" value="100">
-            </div>
-            <div class="button-row">
-              <button id="image-center" class="button button-secondary" type="button">⌖ CENTRAR</button>
-              <button id="image-rescan" class="button button-primary" type="button">▣ ESCANEAR VISTA</button>
-            </div>
-            <p class="field-help">Arrastra la imagen con el ratón o el dedo para colocar el QR dentro del visor.</p>
+            <div class="zoom-control"><label for="image-zoom">ZOOM <output id="image-zoom-output">100%</output></label><input id="image-zoom" type="range" min="100" max="500" step="10" value="100"></div>
+            <div class="button-row"><button id="image-center" class="button button-secondary" type="button">⌖ CENTRAR</button><button id="image-rescan" class="button button-primary" type="button">▣ ESCANEAR VISTA</button></div>
+            <p class="field-help">Arrastra la imagen con el ratón o el dedo para centrar uno o varios códigos.</p>
           </div>
-          <div id="scan-status" class="status status-idle" role="status" aria-live="polite">Carga una imagen o inicia la cámara.</div>
+          <div id="scan-status" class="status status-idle" role="status" aria-live="polite">Carga una imagen o activa la cámara.</div>
+          <p class="field-help maxicode-note">MaxiCode necesita una imagen frontal, monocroma, sin inclinación y con margen blanco suficiente.</p>
         </article>
       </div>
 
       <article id="scan-result" class="panel result-panel" hidden>
-        <div class="panel-title"><span>03</span><h2>RESULTADO</h2></div>
-        <label for="result-text">Contenido detectado</label>
-        <textarea id="result-text" rows="4" readonly></textarea>
-        <div class="result-meta"><span id="result-version"></span><span id="copy-feedback" aria-live="polite"></span></div>
-        <div class="button-row">
-          <button id="copy-result" class="button button-primary" type="button">▣ COPIAR</button>
-          <a id="open-result" class="button button-secondary" target="_blank" rel="noopener noreferrer" hidden>↗ ABRIR ENLACE</a>
-        </div>
+        <div class="result-heading"><div class="panel-title"><span>03</span><h2>RESULTADOS</h2></div><strong id="scan-result-summary"></strong></div>
+        <div id="scan-results-list" class="detected-list" aria-live="polite"></div>
       </article>
 
       <article class="panel history-panel" aria-labelledby="history-title">
-        <div class="history-heading">
-          <div class="panel-title"><span>04</span><h2 id="history-title">HISTORIAL DE SESIÓN</h2></div>
-          <button id="history-clear" class="text-button" type="button" hidden>BORRAR TODO</button>
-        </div>
+        <div class="history-heading"><div class="panel-title"><span>04</span><h2 id="history-title">HISTORIAL DE SESIÓN</h2></div><button id="history-clear" class="text-button" type="button" hidden>BORRAR TODO</button></div>
         <p id="history-empty" class="history-empty">Aún no has escaneado ningún código.</p>
         <ol id="scan-history-list" class="history-list" aria-live="polite"></ol>
         <p class="field-help">Volátil: se elimina automáticamente al recargar o cerrar la página.</p>
@@ -118,137 +109,146 @@
 
     <section id="create-view" class="view" aria-labelledby="create-title" hidden>
       <div class="view-heading">
-        <p class="eyebrow">PLAYER 02 / BUILDER</p>
-        <h1 id="create-title">CREAR CÓDIGO QR</h1>
-        <p>Configura el contenido, personaliza el diseño y descárgalo en tu formato favorito.</p>
+        <p class="eyebrow">PLAYER 02 / MULTI BUILDER</p>
+        <h1 id="create-title">CREAR CÓDIGOS</h1>
+        <p>Elige una simbología, valida su contenido y expórtala sin abandonar el navegador.</p>
       </div>
 
       <div class="creator-grid">
-        <form id="qr-form" class="panel creator-controls" novalidate>
-          <div class="panel-title"><span>01</span><h2>CONTENIDO</h2></div>
+        <form id="code-form" class="panel creator-controls" novalidate>
+          <div class="panel-title"><span>01</span><h2>FORMATO Y CONTENIDO</h2></div>
           <div class="field-group">
-            <label for="content-type">Tipo de contenido</label>
-            <select id="content-type">
-              <option value="text">Texto</option>
-              <option value="url">URL</option>
-              <option value="wifi">Wi-Fi</option>
-              <option value="email">Email</option>
-              <option value="phone">Teléfono</option>
-              <option value="sms">SMS</option>
+            <label for="barcode-format">Simbología</label>
+            <select id="barcode-format">
+              <optgroup label="Bidimensional 2D"><option value="qrcode">QR Code</option><option value="datamatrix">Data Matrix</option><option value="pdf417">PDF417</option><option value="aztec">Aztec Code</option><option value="gs1datamatrix">GS1 DataMatrix</option><option value="gs1qrcode">GS1 QR Code</option><option value="maxicode">MaxiCode</option></optgroup>
+              <optgroup label="Barras 1D"><option value="ean13">EAN-13</option><option value="ean8">EAN-8</option><option value="upca">UPC-A</option><option value="upce">UPC-E</option><option value="code128">Code 128</option><option value="code39">Code 39</option><option value="gs1128">GS1-128</option><option value="itf14">ITF-14</option><option value="codabar">Codabar</option><option value="itf">Interleaved 2 of 5</option></optgroup>
             </select>
+            <small id="format-help" class="field-help">QR Code · código bidimensional 2D</small>
           </div>
 
-          <div class="payload-panel" data-payload="text">
-            <div class="field-group">
-              <label for="payload-text">Texto</label>
-              <textarea id="payload-text" rows="4" maxlength="2200" placeholder="Escribe algo..."></textarea>
+          <div id="qr-content-editor">
+            <div class="field-group"><label for="content-type">Tipo de contenido QR</label><select id="content-type"><option value="text">Texto</option><option value="url">URL</option><option value="wifi">Wi-Fi</option><option value="email">Email</option><option value="phone">Teléfono</option><option value="sms">SMS</option></select></div>
+            <div class="payload-panel" data-payload="text"><div class="field-group"><label for="payload-text">Texto</label><textarea id="payload-text" rows="4" maxlength="2200" placeholder="Escribe algo..."></textarea></div></div>
+            <div class="payload-panel" data-payload="url" hidden><div class="field-group"><label for="payload-url">Dirección web</label><input id="payload-url" type="url" placeholder="https://ejemplo.com"></div></div>
+            <div class="payload-panel" data-payload="wifi" hidden>
+              <div class="field-group"><label for="wifi-ssid">Nombre de red (SSID)</label><input id="wifi-ssid" autocomplete="off"></div>
+              <div class="form-row"><div class="field-group"><label for="wifi-security">Seguridad</label><select id="wifi-security"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Sin contraseña</option></select></div><div class="field-group check-field"><label><input id="wifi-hidden" type="checkbox"> Red oculta</label></div></div>
+              <div id="wifi-password-group" class="field-group"><label for="wifi-password">Contraseña</label><input id="wifi-password" type="password" autocomplete="new-password"></div>
             </div>
-          </div>
-          <div class="payload-panel" data-payload="url" hidden>
-            <div class="field-group">
-              <label for="payload-url">Dirección web</label>
-              <input id="payload-url" type="url" placeholder="https://ejemplo.com">
-            </div>
-          </div>
-          <div class="payload-panel" data-payload="wifi" hidden>
-            <div class="field-group"><label for="wifi-ssid">Nombre de red (SSID)</label><input id="wifi-ssid" autocomplete="off"></div>
-            <div class="form-row">
-              <div class="field-group"><label for="wifi-security">Seguridad</label><select id="wifi-security"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Sin contraseña</option></select></div>
-              <div class="field-group check-field"><label><input id="wifi-hidden" type="checkbox"> Red oculta</label></div>
-            </div>
-            <div id="wifi-password-group" class="field-group"><label for="wifi-password">Contraseña</label><input id="wifi-password" type="password" autocomplete="new-password"></div>
-          </div>
-          <div class="payload-panel" data-payload="email" hidden>
-            <div class="field-group"><label for="email-to">Destinatario</label><input id="email-to" type="email" placeholder="hola@ejemplo.com"></div>
-            <div class="field-group"><label for="email-subject">Asunto</label><input id="email-subject"></div>
-            <div class="field-group"><label for="email-body">Mensaje</label><textarea id="email-body" rows="3"></textarea></div>
-          </div>
-          <div class="payload-panel" data-payload="phone" hidden>
-            <div class="field-group"><label for="phone-number">Número de teléfono</label><input id="phone-number" type="tel" placeholder="+34 600 000 000"></div>
-          </div>
-          <div class="payload-panel" data-payload="sms" hidden>
-            <div class="field-group"><label for="sms-number">Número de teléfono</label><input id="sms-number" type="tel" placeholder="+34 600 000 000"></div>
-            <div class="field-group"><label for="sms-message">Mensaje</label><textarea id="sms-message" rows="3"></textarea></div>
+            <div class="payload-panel" data-payload="email" hidden><div class="field-group"><label for="email-to">Destinatario</label><input id="email-to" type="email" placeholder="hola@ejemplo.com"></div><div class="field-group"><label for="email-subject">Asunto</label><input id="email-subject"></div><div class="field-group"><label for="email-body">Mensaje</label><textarea id="email-body" rows="3"></textarea></div></div>
+            <div class="payload-panel" data-payload="phone" hidden><div class="field-group"><label for="phone-number">Número de teléfono</label><input id="phone-number" type="tel" placeholder="+34 600 000 000"></div></div>
+            <div class="payload-panel" data-payload="sms" hidden><div class="field-group"><label for="sms-number">Número de teléfono</label><input id="sms-number" type="tel" placeholder="+34 600 000 000"></div><div class="field-group"><label for="sms-message">Mensaje</label><textarea id="sms-message" rows="3"></textarea></div></div>
           </div>
 
-          <div class="payload-counter"><span id="payload-count">0 bytes</span><span id="capacity-label">Nivel M</span></div>
+          <div id="standard-content-editor" hidden>
+            <div class="field-group"><label id="barcode-text-label" for="barcode-text">Contenido</label><textarea id="barcode-text" rows="4" maxlength="3000" placeholder="Introduce los datos del símbolo"></textarea></div>
+            <div data-format-options="codabar" hidden class="form-row"><div class="field-group"><label for="codabar-start">Inicio</label><select id="codabar-start"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div class="field-group"><label for="codabar-stop">Fin</label><select id="codabar-stop"><option>A</option><option selected>B</option><option>C</option><option>D</option></select></div></div>
+          </div>
+
+          <div id="gs1-content-editor" hidden>
+            <p class="field-help">Añade identificadores de aplicación. El motor valida longitudes, tipos y separadores FNC1.</p>
+            <div id="gs1-rows" class="gs1-rows"></div>
+            <button id="gs1-add-row" class="text-button" type="button">＋ AÑADIR IDENTIFICADOR</button>
+            <div class="field-group gs1-preview"><label for="gs1-preview">Payload normalizado</label><textarea id="gs1-preview" rows="3" readonly></textarea></div>
+          </div>
+
+          <div id="maxicode-content-editor" hidden>
+            <div class="field-group"><label for="maxicode-mode">Modo MaxiCode</label><select id="maxicode-mode"><option value="2">2 · Envío nacional</option><option value="3">3 · Envío internacional</option><option value="4" selected>4 · Mensaje estándar</option><option value="5">5 · Corrección reforzada</option><option value="6">6 · Programación de lector</option></select></div>
+            <div id="maxicode-structured-fields" hidden>
+              <div class="field-group"><label id="maxicode-postal-label" for="maxicode-postal">Código postal</label><input id="maxicode-postal" autocomplete="postal-code"></div>
+              <div class="form-row"><div class="field-group"><label for="maxicode-country">País ISO numérico</label><input id="maxicode-country" inputmode="numeric" maxlength="3" placeholder="724"></div><div class="field-group"><label for="maxicode-service">Clase de servicio</label><input id="maxicode-service" inputmode="numeric" maxlength="3" placeholder="001"></div></div>
+            </div>
+            <div class="field-group"><label for="maxicode-text">Mensaje</label><textarea id="maxicode-text" rows="4" maxlength="180" placeholder="Mensaje secundario o contenido libre"></textarea></div>
+          </div>
+
+          <div class="payload-counter"><span id="payload-count">0 bytes</span><span id="capacity-label">QR Code</span></div>
 
           <details class="settings" open>
-            <summary>02 / DISEÑO</summary>
+            <summary>02 / DISEÑO COMÚN</summary>
             <div class="settings-body">
-              <div class="form-row color-row">
-                <div class="field-group"><label for="foreground-color">Módulos</label><input id="foreground-color" type="color" value="#12151f"></div>
-                <div class="field-group"><label for="background-color">Fondo</label><input id="background-color" type="color" value="#ffffff"></div>
-                <div class="field-group"><label for="eye-color">Referencias</label><input id="eye-color" type="color" value="#6d28d9"></div>
-                <div class="field-group"><label for="eye-inner-color">Centro</label><input id="eye-inner-color" type="color" value="#12151f"></div>
-              </div>
+              <div class="form-row color-row"><div class="field-group"><label for="foreground-color">Código</label><input id="foreground-color" type="color" value="#12151f"></div><div class="field-group"><label for="background-color">Fondo</label><input id="background-color" type="color" value="#ffffff"></div></div>
               <label class="inline-check"><input id="transparent-background" type="checkbox"> Fondo transparente</label>
               <div id="contrast-warning" class="warning" hidden>⚠ El contraste es bajo y puede dificultar el escaneo.</div>
-              <div class="form-row">
-                <div class="field-group"><label for="module-style">Módulos</label><select id="module-style"><option value="square">Cuadrados</option><option value="rounded">Redondeados</option><option value="dots">Círculos</option></select></div>
-                <div class="field-group"><label for="eye-style">Referencias</label><select id="eye-style"><option value="square">Cuadradas</option><option value="rounded">Redondeadas</option></select></div>
-              </div>
-              <div class="form-row">
-                <div class="field-group"><label for="error-level">Corrección</label><select id="error-level"><option value="L">L · 7%</option><option value="M" selected>M · 15%</option><option value="Q">Q · 25%</option><option value="H">H · 30%</option></select></div>
-                <div class="field-group"><label for="quiet-zone">Margen: <output id="quiet-zone-output">4</output></label><input id="quiet-zone" type="range" min="2" max="8" value="4"></div>
+              <div class="field-group"><label for="quiet-zone">Margen seguro: <output id="quiet-zone-output">4</output></label><input id="quiet-zone" type="range" min="2" max="12" value="4"></div>
+              <div id="standard-design-options" hidden>
+                <div class="form-row"><div class="field-group"><label for="barcode-scale-x">Escala horizontal</label><select id="barcode-scale-x"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div><div class="field-group"><label for="barcode-scale-y">Escala vertical</label><select id="barcode-scale-y"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div></div>
+                <div class="field-group"><label for="barcode-rotation">Rotación</label><select id="barcode-rotation"><option value="N">0°</option><option value="R">90°</option><option value="I">180°</option><option value="L">270°</option></select></div>
               </div>
             </div>
           </details>
 
-          <details class="settings">
-            <summary>03 / LOGO</summary>
+          <details id="qr-design-options" class="settings" open>
+            <summary>03 / QR ARTÍSTICO</summary>
             <div class="settings-body">
-              <div class="field-group"><label for="logo-file">Imagen central</label><input id="logo-file" type="file" accept="image/*"></div>
-              <div class="field-group"><label for="logo-size">Tamaño: <output id="logo-size-output">16%</output></label><input id="logo-size" type="range" min="10" max="20" value="16" disabled></div>
-              <button id="remove-logo" class="text-button" type="button" disabled>QUITAR LOGO</button>
-              <p class="field-help">Al añadir un logo se activa la corrección H automáticamente.</p>
+              <div class="form-row color-row"><div class="field-group"><label for="eye-color">Referencias</label><input id="eye-color" type="color" value="#6d28d9"></div><div class="field-group"><label for="eye-inner-color">Centro</label><input id="eye-inner-color" type="color" value="#12151f"></div></div>
+              <div class="form-row"><div class="field-group"><label for="module-style">Módulos</label><select id="module-style"><option value="square">Cuadrados</option><option value="rounded">Redondeados</option><option value="dots">Círculos</option></select></div><div class="field-group"><label for="eye-style">Referencias</label><select id="eye-style"><option value="square">Cuadradas</option><option value="rounded">Redondeadas</option></select></div></div>
+              <div class="field-group"><label for="error-level">Corrección</label><select id="error-level"><option value="L">L · 7%</option><option value="M" selected>M · 15%</option><option value="Q">Q · 25%</option><option value="H">H · 30%</option></select></div>
             </div>
           </details>
 
-          <div class="button-row form-actions">
-            <button class="button button-primary" type="submit">✦ GENERAR</button>
-            <button id="reset-creator" class="button button-secondary" type="reset">↺ REINICIAR</button>
-          </div>
+          <details id="linear-design-options" class="settings" hidden>
+            <summary>03 / OPCIONES 1D</summary>
+            <div class="settings-body">
+              <div class="field-group"><label for="bar-height">Altura: <output id="bar-height-output">18 mm</output></label><input id="bar-height" type="range" min="8" max="40" value="18"></div>
+              <label class="inline-check"><input id="include-text" type="checkbox" checked> Mostrar texto legible</label>
+              <label id="checksum-option" class="inline-check" hidden><input id="include-check" type="checkbox"> Añadir checksum opcional</label>
+            </div>
+          </details>
+
+          <details class="settings" data-format-options="datamatrix gs1datamatrix" hidden>
+            <summary>03 / DATA MATRIX</summary>
+            <div class="settings-body"><div class="form-row"><div class="field-group"><label for="datamatrix-shape">Forma</label><select id="datamatrix-shape"><option value="square">Cuadrada</option><option value="rectangle">Rectangular</option></select></div><div class="field-group"><label for="datamatrix-version">Tamaño</label><select id="datamatrix-version"><option value="">Automático</option><option>10x10</option><option>12x12</option><option>16x16</option><option>20x20</option><option>24x24</option><option>32x32</option><option>48x48</option><option>64x64</option><option>96x96</option><option>144x144</option><option>8x18</option><option>8x32</option><option>12x26</option><option>16x48</option></select></div></div></div>
+          </details>
+
+          <details class="settings" data-format-options="pdf417" hidden>
+            <summary>03 / PDF417</summary>
+            <div class="settings-body"><div class="form-row"><div class="field-group"><label for="pdf-columns">Columnas (0 auto)</label><input id="pdf-columns" type="number" min="0" max="30" value="0"></div><div class="field-group"><label for="pdf-rows">Filas (0 auto)</label><input id="pdf-rows" type="number" min="0" max="90" value="0"></div></div><div class="field-group"><label for="pdf-ec-level">Corrección</label><select id="pdf-ec-level"><option value="-1">Automática</option><option value="0">Nivel 0</option><option value="1">Nivel 1</option><option value="2" selected>Nivel 2</option><option value="3">Nivel 3</option><option value="4">Nivel 4</option><option value="5">Nivel 5</option><option value="6">Nivel 6</option><option value="7">Nivel 7</option><option value="8">Nivel 8</option></select></div><label class="inline-check"><input id="pdf-compact" type="checkbox"> Modo compacto</label></div>
+          </details>
+
+          <details class="settings" data-format-options="aztec" hidden>
+            <summary>03 / AZTEC</summary>
+            <div class="settings-body"><div class="form-row"><div class="field-group"><label for="aztec-format">Formato</label><select id="aztec-format"><option value="auto">Automático</option><option value="compact">Compacto</option><option value="full">Completo</option></select></div><div class="field-group"><label for="aztec-layers">Capas (0 auto)</label><input id="aztec-layers" type="number" min="0" max="32" value="0"></div></div><div class="field-group"><label for="aztec-ec-level">Corrección: <output id="aztec-ec-output">23%</output></label><input id="aztec-ec-level" type="range" min="5" max="95" value="23"></div></div>
+          </details>
+
+          <details id="logo-settings" class="settings">
+            <summary>04 / LOGO QR</summary>
+            <div class="settings-body"><div class="field-group"><label for="logo-file">Imagen central</label><input id="logo-file" type="file" accept="image/*"></div><div class="field-group"><label for="logo-size">Tamaño: <output id="logo-size-output">16%</output></label><input id="logo-size" type="range" min="10" max="20" value="16" disabled></div><button id="remove-logo" class="text-button" type="button" disabled>QUITAR LOGO</button><p class="field-help">Al añadir un logo se activa la corrección H automáticamente.</p></div>
+          </details>
+
+          <div class="button-row form-actions"><button class="button button-primary" type="submit">✦ GENERAR</button><button id="reset-creator" class="button button-secondary" type="reset">↺ REINICIAR</button></div>
         </form>
 
         <aside class="panel output-panel" aria-labelledby="preview-title">
-          <div class="panel-title"><span>04</span><h2 id="preview-title">PREVIEW</h2></div>
-          <div class="qr-preview-wrap">
-            <canvas id="qr-canvas" width="768" height="768" aria-label="Vista previa del código QR generado"></canvas>
-            <p id="qr-placeholder">INTRODUCE CONTENIDO<br>PARA GENERAR</p>
-          </div>
+          <div class="panel-title"><span>05</span><h2 id="preview-title">PREVIEW</h2></div>
+          <div class="qr-preview-wrap"><canvas id="qr-canvas" width="768" height="768" aria-label="Vista previa del código generado"></canvas><p id="qr-placeholder">INTRODUCE CONTENIDO<br>PARA GENERAR</p></div>
           <div id="creator-status" class="status status-idle" role="status" aria-live="polite">Preparado.</div>
-
           <div class="export-controls">
-            <div class="form-row">
-              <div class="field-group"><label for="export-size">Resolución</label><select id="export-size"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></div>
-              <div class="field-group"><label for="export-quality">Calidad: <output id="quality-output">92%</output></label><input id="export-quality" type="range" min="50" max="100" value="92"></div>
-            </div>
-            <div class="download-grid">
-              <button class="button download-button" type="button" data-format="png" disabled>PNG</button>
-              <button class="button download-button" type="button" data-format="jpeg" disabled>JPG</button>
-              <button class="button download-button" type="button" data-format="webp" disabled>WEBP</button>
-            </div>
+            <div class="form-row"><div class="field-group"><label for="export-size">Resolución</label><select id="export-size"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></div><div class="field-group"><label for="export-quality">Calidad: <output id="quality-output">92%</output></label><input id="export-quality" type="range" min="50" max="100" value="92"></div></div>
+            <div class="download-grid"><button class="button download-button" type="button" data-format="png" disabled>PNG</button><button class="button download-button" type="button" data-format="jpeg" disabled>JPG</button><button class="button download-button" type="button" data-format="webp" disabled>WEBP</button></div>
           </div>
         </aside>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>NO CLOUD · NO TRACKING · NO DATA UPLOADS</p>
-    <p>Hecho por <a href="https://github.com/HormiDev/QR_tool" target="_blank" rel="noopener noreferrer">HormiDev</a> · <a href="guides/USER_GUIDE.md">Documentación</a></p>
-  </footer>
+  <footer class="site-footer"><p>NO CLOUD · NO TRACKING · LOCAL ENCODING</p><p>Hecho por <a href="https://github.com/HormiDev/QR_tool" target="_blank" rel="noopener noreferrer">HormiDev</a> · <a href="guides/USER_GUIDE.md">Documentación</a></p></footer>
 
   <script src="assets/vendor/qrcode-generator-2.0.4.js"></script>
-  <script src="assets/vendor/jsQR-1.4.0.js"></script>
+  <script src="assets/vendor/bwip-js-4.11.2.js"></script>
+  <script src="assets/vendor/zxing-wasm-reader-3.1.3.js"></script>
+  <script src="assets/vendor/zxing-reader-3.1.3-base64.js"></script>
   <script src="assets/js/namespace.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/payloads.js"></script>
+  <script src="assets/js/barcode-formats.js"></script>
   <script src="assets/js/qr-renderer.js"></script>
+  <script src="assets/js/barcode-generator.js"></script>
+  <script src="assets/js/barcode-reader.js"></script>
+  <script src="assets/js/gs1-editor.js"></script>
   <script src="assets/js/creator.js"></script>
   <script src="assets/js/image-viewer.js"></script>
   <script src="assets/js/scan-history.js"></script>
+  <script src="assets/js/scanner-results.js"></script>
   <script src="assets/js/scanner.js"></script>
   <script src="assets/js/navigation.js"></script>
   <script src="assets/js/app.js"></script>

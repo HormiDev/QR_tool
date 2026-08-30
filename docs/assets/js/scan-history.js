@@ -55,7 +55,7 @@
     content.className = "history-content";
     preview.textContent = entry.data;
     preview.title = entry.data;
-    metadata.textContent = formatTime(entry.time) + " · " + entry.source + " · V" + entry.version + (entry.count > 1 ? " · ×" + entry.count : "");
+    metadata.textContent = formatTime(entry.time) + " · " + entry.source + " · " + entry.format + (entry.isGs1 ? " · GS1" : "") + (entry.count > 1 ? " · ×" + entry.count : "");
     content.append(preview, metadata);
     return content;
   }
@@ -104,19 +104,19 @@
   }
 
   // Añade una lectura o agrupa repeticiones consecutivas idénticas.
-  function add(data, source, version) {
-    var normalized = String(data || "");
+  function add(result, source) {
+    var normalized = String(result && result.text || "");
     if (!normalized) return;
     var latest = entries[0];
-    if (latest && latest.data === normalized && latest.source === source) {
+    if (latest && latest.data === normalized && latest.format === result.formatLabel && latest.source === source) {
       latest.count += 1;
       latest.time = new Date();
-      latest.version = version;
     } else {
       entries.unshift({
         data: normalized,
         source: source,
-        version: version,
+        format: result.formatLabel || result.format || "Código",
+        isGs1: Boolean(result.isGs1),
         time: new Date(),
         count: 1
       });
