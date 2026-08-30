@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas · HormiDev QR Tool</title>
+  <style>
+    body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #f7f7fb; background: #090b12; font: 16px/1.5 monospace; }
+    h1 { color: #a3e635; } li { margin: .55rem 0; padding: .5rem; border-left: 4px solid #22d3ee; background: #111521; }
+    .pass { border-color: #a3e635; } .fail { border-color: #fb7185; color: #fb7185; }
+    #test-canvas { display: none; } .viewer-fixture { position: fixed; left: -10000px; top: 0; width: 800px; }
+  </style>
+</head>
+<body>
+  <h1>SELF TEST / QR TOOL</h1>
+  <p id="summary">Ejecutando pruebas en el navegador...</p>
+  <ol id="results"></ol>
+  <canvas id="test-canvas"></canvas>
+  <div class="viewer-fixture" aria-hidden="true">
+    <canvas id="scan-canvas" width="800" height="600"></canvas>
+    <div id="image-tools" hidden>
+      <input id="image-zoom" type="range" min="100" max="500" value="100">
+      <output id="image-zoom-output">100%</output>
+      <button id="image-center" type="button">Centrar</button>
+      <button id="image-rescan" type="button">Escanear</button>
+    </div>
+  </div>
+  <script src="../docs/assets/vendor/qrcode-generator-2.0.4.js"></script>
+  <script src="../docs/assets/vendor/jsQR-1.4.0.js"></script>
+  <script src="../docs/assets/js/namespace.js"></script>
+  <script src="../docs/assets/js/utils.js"></script>
+  <script src="../docs/assets/js/payloads.js"></script>
+  <script src="../docs/assets/js/qr-renderer.js"></script>
+  <script src="../docs/assets/js/image-viewer.js"></script>
+  <script src="browser-tests.js"></script>
+</body>
+</html>

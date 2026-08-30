@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Escanea y crea códigos QR en tu navegador, sin subir datos.">
+  <title>HormiDev QR Tool</title>
+  <link rel="icon" href="https://github.com/HormiDev.png?size=64">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="https://github.com/HormiDev/QR_tool" target="_blank" rel="noopener noreferrer" aria-label="Abrir el repositorio de HormiDev QR Tool en GitHub">
+      <img src="https://github.com/HormiDev.png?size=160" alt="Avatar de HormiDev" width="56" height="56">
+      <span>
+        <strong>HormiDev</strong>
+        <span>QR TOOL</span>
+      </span>
+    </a>
+    <p class="privacy-chip"><span aria-hidden="true">●</span> DATA 100% LOCAL</p>
+  </header>
+
+  <nav class="mode-tabs" aria-label="Modo de la aplicación">
+    <a id="tab-scan" class="mode-tab" href="#scan" aria-controls="scan-view">
+      <span aria-hidden="true">▣</span> SCAN QR
+    </a>
+    <a id="tab-create" class="mode-tab" href="#create" aria-controls="create-view">
+      <span aria-hidden="true">✦</span> CREATE QR
+    </a>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <section id="scan-view" class="view" aria-labelledby="scan-title">
+      <div class="view-heading">
+        <p class="eyebrow">PLAYER 01 / READER</p>
+        <h1 id="scan-title">ESCANEAR CÓDIGO QR</h1>
+        <p>Sube una imagen o activa una cámara. El contenido nunca sale de tu dispositivo.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <article class="panel control-panel">
+          <div class="panel-title"><span>01</span><h2>DESDE IMAGEN</h2></div>
+          <label id="drop-zone" class="drop-zone" for="scan-file">
+            <input id="scan-file" type="file" accept="image/*">
+            <span class="pixel-icon" aria-hidden="true">⬆</span>
+            <strong>ARRASTRA O SELECCIONA</strong>
+            <small>PNG · JPEG · WEBP · GIF</small>
+          </label>
+
+          <details id="camera-options" class="camera-options">
+            <summary>▣ ACTIVAR OPCIÓN DE CÁMARA</summary>
+            <div class="camera-options-body">
+              <div class="field-group">
+                <label for="camera-select">Dispositivo</label>
+                <select id="camera-select">
+                  <option value="">Cámara trasera preferida</option>
+                </select>
+              </div>
+              <div class="button-row">
+                <button id="camera-start" class="button button-primary" type="button">▶ INICIAR CÁMARA</button>
+                <button id="camera-stop" class="button button-secondary" type="button" disabled>■ DETENER</button>
+              </div>
+              <p id="camera-help" class="field-help">Solo se pedirá permiso al iniciar. Funciona de forma más fiable en HTTPS o localhost.</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="panel preview-panel">
+          <div class="panel-title"><span>02</span><h2>VISOR</h2></div>
+          <div id="scan-stage" class="scan-stage">
+            <video id="camera-video" playsinline muted hidden></video>
+            <canvas id="scan-canvas" width="640" height="480" aria-label="Vista previa de la imagen escaneada"></canvas>
+            <div class="target-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p id="scan-placeholder">ESPERANDO SEÑAL...</p>
+          </div>
+          <div id="image-tools" class="image-tools" hidden>
+            <div class="zoom-control">
+              <label for="image-zoom">ZOOM <output id="image-zoom-output">100%</output></label>
+              <input id="image-zoom" type="range" min="100" max="500" step="10" value="100">
+            </div>
+            <div class="button-row">
+              <button id="image-center" class="button button-secondary" type="button">⌖ CENTRAR</button>
+              <button id="image-rescan" class="button button-primary" type="button">▣ ESCANEAR VISTA</button>
+            </div>
+            <p class="field-help">Arrastra la imagen con el ratón o el dedo para colocar el QR dentro del visor.</p>
+          </div>
+          <div id="scan-status" class="status status-idle" role="status" aria-live="polite">Carga una imagen o inicia la cámara.</div>
+        </article>
+      </div>
+
+      <article id="scan-result" class="panel result-panel" hidden>
+        <div class="panel-title"><span>03</span><h2>RESULTADO</h2></div>
+        <label for="result-text">Contenido detectado</label>
+        <textarea id="result-text" rows="4" readonly></textarea>
+        <div class="result-meta"><span id="result-version"></span><span id="copy-feedback" aria-live="polite"></span></div>
+        <div class="button-row">
+          <button id="copy-result" class="button button-primary" type="button">▣ COPIAR</button>
+          <a id="open-result" class="button button-secondary" target="_blank" rel="noopener noreferrer" hidden>↗ ABRIR ENLACE</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="create-view" class="view" aria-labelledby="create-title" hidden>
+      <div class="view-heading">
+        <p class="eyebrow">PLAYER 02 / BUILDER</p>
+        <h1 id="create-title">CREAR CÓDIGO QR</h1>
+        <p>Configura el contenido, personaliza el diseño y descárgalo en tu formato favorito.</p>
+      </div>
+
+      <div class="creator-grid">
+        <form id="qr-form" class="panel creator-controls" novalidate>
+          <div class="panel-title"><span>01</span><h2>CONTENIDO</h2></div>
+          <div class="field-group">
+            <label for="content-type">Tipo de contenido</label>
+            <select id="content-type">
+              <option value="text">Texto</option>
+              <option value="url">URL</option>
+              <option value="wifi">Wi-Fi</option>
+              <option value="email">Email</option>
+              <option value="phone">Teléfono</option>
+              <option value="sms">SMS</option>
+            </select>
+          </div>
+
+          <div class="payload-panel" data-payload="text">
+            <div class="field-group">
+              <label for="payload-text">Texto</label>
+              <textarea id="payload-text" rows="4" maxlength="2200" placeholder="Escribe algo..."></textarea>
+            </div>
+          </div>
+          <div class="payload-panel" data-payload="url" hidden>
+            <div class="field-group">
+              <label for="payload-url">Dirección web</label>
+              <input id="payload-url" type="url" placeholder="https://ejemplo.com">
+            </div>
+          </div>
+          <div class="payload-panel" data-payload="wifi" hidden>
+            <div class="field-group"><label for="wifi-ssid">Nombre de red (SSID)</label><input id="wifi-ssid" autocomplete="off"></div>
+            <div class="form-row">
+              <div class="field-group"><label for="wifi-security">Seguridad</label><select id="wifi-security"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Sin contraseña</option></select></div>
+              <div class="field-group check-field"><label><input id="wifi-hidden" type="checkbox"> Red oculta</label></div>
+            </div>
+            <div id="wifi-password-group" class="field-group"><label for="wifi-password">Contraseña</label><input id="wifi-password" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="payload-panel" data-payload="email" hidden>
+            <div class="field-group"><label for="email-to">Destinatario</label><input id="email-to" type="email" placeholder="hola@ejemplo.com"></div>
+            <div class="field-group"><label for="email-subject">Asunto</label><input id="email-subject"></div>
+            <div class="field-group"><label for="email-body">Mensaje</label><textarea id="email-body" rows="3"></textarea></div>
+          </div>
+          <div class="payload-panel" data-payload="phone" hidden>
+            <div class="field-group"><label for="phone-number">Número de teléfono</label><input id="phone-number" type="tel" placeholder="+34 600 000 000"></div>
+          </div>
+          <div class="payload-panel" data-payload="sms" hidden>
+            <div class="field-group"><label for="sms-number">Número de teléfono</label><input id="sms-number" type="tel" placeholder="+34 600 000 000"></div>
+            <div class="field-group"><label for="sms-message">Mensaje</label><textarea id="sms-message" rows="3"></textarea></div>
+          </div>
+
+          <div class="payload-counter"><span id="payload-count">0 bytes</span><span id="capacity-label">Nivel M</span></div>
+
+          <details class="settings" open>
+            <summary>02 / DISEÑO</summary>
+            <div class="settings-body">
+              <div class="form-row color-row">
+                <div class="field-group"><label for="foreground-color">Módulos</label><input id="foreground-color" type="color" value="#12151f"></div>
+                <div class="field-group"><label for="background-color">Fondo</label><input id="background-color" type="color" value="#ffffff"></div>
+                <div class="field-group"><label for="eye-color">Referencias</label><input id="eye-color" type="color" value="#6d28d9"></div>
+                <div class="field-group"><label for="eye-inner-color">Centro</label><input id="eye-inner-color" type="color" value="#12151f"></div>
+              </div>
+              <label class="inline-check"><input id="transparent-background" type="checkbox"> Fondo transparente</label>
+              <div id="contrast-warning" class="warning" hidden>⚠ El contraste es bajo y puede dificultar el escaneo.</div>
+              <div class="form-row">
+                <div class="field-group"><label for="module-style">Módulos</label><select id="module-style"><option value="square">Cuadrados</option><option value="rounded">Redondeados</option><option value="dots">Círculos</option></select></div>
+                <div class="field-group"><label for="eye-style">Referencias</label><select id="eye-style"><option value="square">Cuadradas</option><option value="rounded">Redondeadas</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="field-group"><label for="error-level">Corrección</label><select id="error-level"><option value="L">L · 7%</option><option value="M" selected>M · 15%</option><option value="Q">Q · 25%</option><option value="H">H · 30%</option></select></div>
+                <div class="field-group"><label for="quiet-zone">Margen: <output id="quiet-zone-output">4</output></label><input id="quiet-zone" type="range" min="2" max="8" value="4"></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings">
+            <summary>03 / LOGO</summary>
+            <div class="settings-body">
+              <div class="field-group"><label for="logo-file">Imagen central</label><input id="logo-file" type="file" accept="image/*"></div>
+              <div class="field-group"><label for="logo-size">Tamaño: <output id="logo-size-output">16%</output></label><input id="logo-size" type="range" min="10" max="20" value="16" disabled></div>
+              <button id="remove-logo" class="text-button" type="button" disabled>QUITAR LOGO</button>
+              <p class="field-help">Al añadir un logo se activa la corrección H automáticamente.</p>
+            </div>
+          </details>
+
+          <div class="button-row form-actions">
+            <button class="button button-primary" type="submit">✦ GENERAR</button>
+            <button id="reset-creator" class="button button-secondary" type="reset">↺ REINICIAR</button>
+          </div>
+        </form>
+
+        <aside class="panel output-panel" aria-labelledby="preview-title">
+          <div class="panel-title"><span>04</span><h2 id="preview-title">PREVIEW</h2></div>
+          <div class="qr-preview-wrap">
+            <canvas id="qr-canvas" width="768" height="768" aria-label="Vista previa del código QR generado"></canvas>
+            <p id="qr-placeholder">INTRODUCE CONTENIDO<br>PARA GENERAR</p>
+          </div>
+          <div id="creator-status" class="status status-idle" role="status" aria-live="polite">Preparado.</div>
+
+          <div class="export-controls">
+            <div class="form-row">
+              <div class="field-group"><label for="export-size">Resolución</label><select id="export-size"><option value="512">512 × 512</option><option value="1024" selected>1024 × 1024</option><option value="2048">2048 × 2048</option></select></div>
+              <div class="field-group"><label for="export-quality">Calidad: <output id="quality-output">92%</output></label><input id="export-quality" type="range" min="50" max="100" value="92"></div>
+            </div>
+            <div class="download-grid">
+              <button class="button download-button" type="button" data-format="png" disabled>PNG</button>
+              <button class="button download-button" type="button" data-format="jpeg" disabled>JPG</button>
+              <button class="button download-button" type="button" data-format="webp" disabled>WEBP</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>NO CLOUD · NO TRACKING · NO DATA UPLOADS</p>
+    <p>Hecho por <a href="https://github.com/HormiDev/QR_tool" target="_blank" rel="noopener noreferrer">HormiDev</a> · <a href="guides/USER_GUIDE.md">Documentación</a></p>
+  </footer>
+
+  <script src="assets/vendor/qrcode-generator-2.0.4.js"></script>
+  <script src="assets/vendor/jsQR-1.4.0.js"></script>
+  <script src="assets/js/namespace.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/payloads.js"></script>
+  <script src="assets/js/qr-renderer.js"></script>
+  <script src="assets/js/creator.js"></script>
+  <script src="assets/js/image-viewer.js"></script>
+  <script src="assets/js/scanner.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
